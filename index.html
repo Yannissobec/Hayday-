@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hay-Day-Rechner</title>
+<meta name="description" content="Rechner für Hay Day: Produkte auswählen und Schritt für Schritt abhaken, was zu tun ist.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hay Day Plan">
+<meta name="theme-color" content="#2f6a2b">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#f5efe1; --card:#fffdf8; --ink:#2b2418; --muted:#7b6f5b; --line:#e8dfca; --line2:#cfc3a8; --soft:#f0e8d5;
+  --green:#3b8a36; --green-soft:#e2f0da; --gold:#e8a928; --gold-soft:#fff0c7; --gold-ink:#5c3f00; --red:#c4513a;
+  --shadow:0 1px 2px rgba(70,45,10,.05),0 6px 18px rgba(70,45,10,.06);
+  --r:18px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#13110d; --card:#1e1b15; --ink:#f3ede1; --muted:#a89d87; --line:#302b22; --line2:#4a4334; --soft:#29251d;
+    --green:#5cb854; --green-soft:#1d311c; --gold:#f0b53c; --gold-soft:#3a2f16; --gold-ink:#ffe3a3; --red:#e8765d; --shadow:none;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:calc(76px + var(--sb))}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+input{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--round)}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;color:#fff;background:linear-gradient(180deg,#43953c 0%,#2f6a2b 100%);
+  padding:calc(var(--st) + 10px) 16px 12px;box-shadow:0 2px 12px rgba(0,0,0,.14)}
+.topin{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.2px}
+.top p{margin:1px 0 0;font-size:13.5px;opacity:.88}
+.grow{flex:1;min-width:0}
+.iconbtn{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.17);display:grid;place-items:center;font-size:20px}
+.iconbtn:active{background:rgba(255,255,255,.3)}
+
+main{max-width:680px;margin:0 auto;padding:14px 14px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.sect{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 4px 10px}
+.sect h2{margin:0;font-size:20px}
+.sect span{font-size:14px}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:15px;font-weight:700;font-size:17px;margin-top:12px}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--green);color:#fff;box-shadow:0 4px 14px rgba(59,138,54,.28)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.btn.text{min-height:44px;font-size:15px;font-weight:600;color:var(--red);margin-top:6px}
+
+/* order list */
+.list{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:12px;padding:11px 12px 11px 14px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.em{font-size:27px;line-height:1;width:34px;text-align:center;flex:none}
+.imain{flex:1;min-width:0}
+.nm{font-weight:650;font-size:16.5px}
+.sub{font-size:13.5px;color:var(--muted);margin-top:1px}
+.stepper{display:flex;align-items:center;background:var(--soft);border-radius:13px;flex:none}
+.stepper button{width:40px;height:40px;font-size:23px;font-weight:600;color:var(--green);display:grid;place-items:center}
+.stepper button:active{opacity:.5}
+.stepper input{width:42px;height:40px;text-align:center;border:0;background:transparent;font-weight:800;font-size:17px;padding:0;-moz-appearance:textfield;font-family:var(--round)}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* empty / hero */
+.hero{padding:22px 18px 18px;text-align:center}
+.hero .big{font-size:52px;line-height:1}
+.hero h2{margin:10px 0 4px;font-size:23px}
+.hero p{margin:0 auto;max-width:420px;color:var(--muted);font-size:15px}
+.qpick{margin-top:16px;text-align:left}
+.qpick h3{margin:0 0 8px 2px;font-size:14px;color:var(--muted);font-family:var(--font);font-weight:650}
+.qwrap{display:flex;flex-wrap:wrap;gap:8px}
+.qchip{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--soft);font-weight:600;font-size:14.5px}
+.qchip:active{background:var(--green-soft)}
+.hint{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--gold-soft);color:var(--gold-ink);font-size:14px;text-align:left}
+
+/* plan */
+.sum{padding:14px 16px}
+.sumtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sumtop .big{font-family:var(--round);font-size:19px;font-weight:800}
+.linkbtn{color:var(--green);font-weight:650;font-size:14.5px;padding:6px 2px}
+.bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:6px;transition:width .3s}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.fact{font-size:13px;font-weight:600;padding:5px 9px;border-radius:9px;background:var(--soft);color:var(--ink)}
+.tip{font-size:13px;color:var(--muted);margin:10px 4px 0}
+.alldone{text-align:center;padding:6px 0 2px}
+.alldone .big{font-size:40px}
+
+.step{margin-top:20px}
+.shead{display:flex;align-items:center;gap:12px;padding:0 4px 10px;width:100%;text-align:left;cursor:pointer}
+.snum{width:36px;height:36px;border-radius:50%;background:var(--gold);color:#3d2a00;font-family:var(--round);font-weight:900;display:grid;place-items:center;font-size:17px;flex:none}
+.step.complete .snum{background:var(--green);color:#fff}
+.shead h3{margin:0;font-size:18.5px;line-height:1.2}
+.shead p{margin:1px 0 0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scount{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;padding-left:6px}
+.collapsed{padding:12px 16px;color:var(--muted);font-size:14px;font-weight:600}
+.group + .group{margin-top:10px}
+.ghead{display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:750;font-size:14.5px;border-bottom:1px solid var(--line)}
+.ghead .gem{font-size:18px}
+.ghead .gm{margin-left:auto;font-weight:600;color:var(--muted);font-size:13px;text-align:right}
+.row{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:11px 12px 11px 12px;border-top:1px solid var(--line)}
+.row.first{border-top:0}
+.chk{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--line2);display:grid;place-items:center;flex:none;transition:background .15s,border-color .15s}
+.chk svg{width:17px;height:17px;opacity:0;transform:scale(.3);transition:transform .18s,opacity .18s}
+.row.done .chk{background:var(--green);border-color:var(--green)}
+.row.done .chk svg{opacity:1;transform:none;color:#fff}
+.row.ok .chk{border-style:dashed;border-color:var(--green)}
+.row.ok .chk svg{opacity:.9;transform:scale(.85);color:var(--green)}
+.rhit{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;width:100%;cursor:pointer}
+.rmain{flex:1;min-width:0}
+.rtop{display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;min-width:0}
+.rtop .em{font-size:21px;width:auto}
+.rtop .nm{overflow-wrap:anywhere}
+.tagT{font-size:10.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:var(--gold-ink);background:var(--gold-soft);border-radius:6px;padding:2px 6px;flex:none}
+.rsub{font-size:13.5px;color:var(--muted);margin-top:2px}
+.ring{font-size:13px;margin-top:3px;color:var(--ink);opacity:.78}
+.rq{font-family:var(--round);font-size:23px;font-weight:850;text-align:right;min-width:42px;flex:none}
+.rq small{font-size:14px;color:var(--muted);font-weight:700;margin-left:1px}
+.row.done .rmain,.row.ok .rmain,.row.done .rq,.row.ok .rq{opacity:.5}
+.row.done .nm{text-decoration:line-through}
+.rexp{grid-column:1/-1;margin-top:10px;padding:12px;border-radius:14px;background:var(--soft)}
+.xrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.xrow b{font-size:15px}
+.xrow .stepper{background:var(--card)}
+.xinfo{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.45}
+
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;animation:up .22s ease-out}
+.sheet[hidden]{display:none}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.shtop{padding:calc(var(--st) + 10px) 14px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.shrow{display:flex;align-items:center;gap:10px;max-width:680px;margin:0 auto}
+.shrow h2{flex:1;margin:0;font-size:21px}
+.donebtn{color:var(--green);font-weight:750;font-size:17px;padding:8px 6px}
+.search{max-width:680px;margin:10px auto 0;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:13px;padding:0 12px}
+.search input{flex:1;border:0;background:transparent;height:44px;font-size:16px;outline:none;min-width:0}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.clr{width:28px;height:28px;border-radius:50%;background:var(--line2);color:var(--card);font-size:13px;font-weight:900;display:grid;place-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 13px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:650;white-space:nowrap}
+.chip.on{background:var(--green);color:#fff}
+.shbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px calc(20px + var(--sb))}
+.shbody .inner{max-width:680px;margin:0 auto}
+.pitem{display:flex;align-items:center;gap:12px;padding:9px 10px 9px 12px;border-top:1px solid var(--line);width:100%;text-align:left}
+.pitem:first-child{border-top:0}
+.pitem.has{background:var(--green-soft)}
+.pitem:active{background:var(--soft)}
+.addbtn{width:40px;height:40px;border-radius:13px;background:var(--soft);color:var(--green);font-size:24px;font-weight:600;display:grid;place-items:center;flex:none}
+.lock{font-size:12px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:6px;padding:1px 6px;margin-left:4px}
+.empty{padding:30px 10px;text-align:center;color:var(--muted)}
+.more{display:block;margin:12px auto 0;color:var(--green);font-weight:650;padding:10px}
+.pcount{font-size:13px;color:var(--muted);margin:2px 4px 8px}
+
+/* settings */
+.form{margin-bottom:14px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-top:1px solid var(--line);width:100%;text-align:left}
+.frow:first-child{border-top:0}
+.frow small{display:block;color:var(--muted);font-size:13px;margin-top:2px;font-weight:400}
+.frow input[type=number]{width:84px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--soft);text-align:center;font-size:17px;font-weight:700}
+.frow.act{color:var(--green);font-weight:650}
+.frow.danger{color:var(--red)}
+.switch{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--line2);position:relative;flex:none;transition:background .2s;margin:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.switch:checked{background:var(--green)}
+.switch:checked::after{transform:translateX(20px)}
+.about{font-size:13px;color:var(--muted);line-height:1.5;margin:4px 6px}
+
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:7px 12px calc(7px + var(--sb));
+  background:var(--card);background:color-mix(in srgb,var(--card) 86%,transparent);
+  -webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-top:1px solid var(--line)}
+.tabin{max-width:680px;margin:0 auto;display:flex;gap:8px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 5px;border-radius:13px;color:var(--muted);font-size:12px;font-weight:700;position:relative}
+.tab .ti{font-size:22px;line-height:1.1;filter:grayscale(.5);opacity:.85}
+.tab.on{color:var(--green);background:var(--green-soft)}
+.tab.on .ti{filter:none;opacity:1}
+.badge{position:absolute;top:1px;left:calc(50% + 9px);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--gold);color:#3d2a00;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.badge:empty{display:none}
+.pop{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.25)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="grow"><h1>Hay-Day-Rechner</h1><p id="subtitle">Was brauchst du?</p></div>
+    <button class="iconbtn" data-act="open-settings" aria-label="Einstellungen">⚙️</button>
+  </div>
+</header>
+
+<main>
+  <section id="view-order"></section>
+  <section id="view-plan" hidden></section>
+</main>
+
+<nav class="tabbar">
+  <div class="tabin">
+    <button class="tab" data-act="tab" data-tab="order"><span class="ti">🧺</span><span>Bestellung</span><span class="badge" id="b-order"></span></button>
+    <button class="tab" data-act="tab" data-tab="plan"><span class="ti">📋</span><span>Plan</span><span class="badge" id="b-plan"></span></button>
+  </div>
+</nav>
+
+<div class="sheet" id="picker" hidden>
+  <div class="shtop">
+    <div class="shrow"><h2>Produkt hinzufügen</h2><button class="donebtn" data-act="close-picker">Fertig</button></div>
+    <div class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Suchen, z. B. Brot oder Speck" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="clr" data-act="clear-q" aria-label="Suche löschen" hidden>✕</button></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="shbody" id="pbody"><div class="inner" id="plist"></div></div>
+</div>
+
+<div class="sheet" id="settings" hidden>
+  <div class="shtop"><div class="shrow"><h2>Einstellungen</h2><button class="donebtn" data-act="close-settings">Fertig</button></div></div>
+  <div class="shbody"><div class="inner">
+    <div class="card form">
+      <label class="frow"><span><b>Dein Level</b><small>Zeigt nur Produkte, die du schon herstellen kannst. Leer = alle.</small></span><input id="in-lvl" type="number" inputmode="numeric" min="0" max="250" placeholder="alle"></label>
+      <label class="frow"><span><b>Gebäude gemeistert ★★★</b><small>Produktionszeiten 15 % kürzer anzeigen</small></span><input id="in-m" class="switch" type="checkbox"></label>
+    </div>
+    <div class="card form">
+      <button class="frow act" data-act="reset-checks">Häkchen &amp; Lager zurücksetzen</button>
+      <button class="frow act danger" data-act="clear-all">Alles löschen</button>
+    </div>
+    <p class="about">So rechnet die App: Felder bringen pro Saat 2 Stück, also netto +1 pro Feld. Die Futtermühle macht 3 Säcke auf einmal. Zeiten sind Grundzeiten ohne Booster.<br><br>Daten: Hay Day Wiki (deutsch &amp; englisch) und eine Community-Rezeptliste, Stand Dezember 2026. Inoffizielles Fan-Tool, nicht von Supercell.</p>
+  </div></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const DATA = {"v":"2026-12","b":{"field":{"de":"Feld","en":"Field","e":"🌱","k":"raw","o":0},"tree":{"de":"Baum","en":"Tree","e":"🌳","k":"raw","o":1},"bush":{"de":"Strauch","en":"Bush","e":"🌿","k":"raw","o":2},"mine":{"de":"Mine","en":"Mine","e":"⛏️","k":"raw","a":"erz","o":3},"fishing":{"de":"Angeln","en":"Fish","e":"🎣","k":"raw","a":"fisch see köder","o":4},"lobster_pool":{"de":"Hummerpool","en":"Lobster Pool","e":"🦞","k":"raw","a":"hummer","o":5},"duck_salon":{"de":"Entensalon","en":"Duck Salon","e":"🦆","k":"raw","a":"ente enten","o":6},"beehive":{"de":"Bienenstock","en":"Beehive","e":"🐝","k":"raw","a":"bienen","o":7},"feed_mill":{"de":"Futtermühle","en":"Feed Mill","e":"🪣","k":"feed","o":8},"chicken":{"de":"Hühner","en":"Chicken","e":"🐔","k":"animal","o":9},"cow":{"de":"Kühe","en":"Cow","e":"🐄","k":"animal","o":10},"pig":{"de":"Schweine","en":"Pig","e":"🐖","k":"animal","o":11},"sheep":{"de":"Schafe","en":"Sheep","e":"🐑","k":"animal","o":12},"goat":{"de":"Ziegen","en":"Goat","e":"🐐","k":"animal","o":13},"lamb":{"de":"Lämmer","en":"Lamb","e":"🐏","k":"animal","o":14},"bakery":{"de":"Backofen","en":"Bakery","e":"🍞","k":"prod","a":"bäckerei","o":15},"dairy":{"de":"Molkerei","en":"Dairy","e":"🥛","k":"prod","o":16},"sugar_mill":{"de":"Zuckermühle","en":"Sugar Mill","e":"🍬","k":"prod","a":"zucker","o":17},"popcorn_pot":{"de":"Popcorn-Topf","en":"Popcorn Pot","e":"🍿","k":"prod","o":18},"bbq_grill":{"de":"Grill","en":"Bbq Grill","e":"🔥","k":"prod","o":19},"pie_oven":{"de":"Kuchenofen","en":"Pie Oven","e":"🥧","k":"prod","o":20},"loom":{"de":"Webstuhl","en":"Loom","e":"🧶","k":"prod","o":21},"sewing_machine":{"de":"Nähmaschine","en":"Sewing Machine","e":"🧵","k":"prod","o":22},"cake_oven":{"de":"Tortenofen","en":"Cake Oven","e":"🎂","k":"prod","o":23},"smelter":{"de":"Schmelzofen","en":"Smelter","e":"⚒️","k":"prod","o":24},"juice_press":{"de":"Saftpresse","en":"Juice Press","e":"🧃","k":"prod","o":25},"ice_cream_maker":{"de":"Eismaschine","en":"Ice Cream Maker","e":"🍨","k":"prod","o":26},"jam_maker":{"de":"Marmeladenkocher","en":"Jam Maker","e":"🫙","k":"prod","o":28},"jeweler":{"de":"Juwelier","en":"Jeweler","e":"💍","k":"prod","o":29},"honey_extractor":{"de":"Honigschleuder","en":"Honey Extractor","e":"🍯","k":"prod","o":30},"coffee_kiosk":{"de":"Kaffee-Kiosk","en":"Coffee Kiosk","e":"☕","k":"prod","o":31},"soup_kitchen":{"de":"Suppenküche","en":"Soup Kitchen","e":"🍲","k":"prod","o":32},"candle_maker":{"de":"Kerzenmacher","en":"Candle Maker","e":"🕯️","k":"prod","o":33},"flower_shop":{"de":"Blumenladen","en":"Flower Shop","e":"💐","k":"prod","o":34},"candy_machine":{"de":"Süßigkeitenautomat","en":"Candy Machine","e":"🍭","k":"prod","o":35},"sauce_maker":{"de":"Soßenmacher","en":"Sauce Maker","e":"🥫","k":"prod","o":36},"sushi_bar":{"de":"Sushibar","en":"Sushi Bar","e":"🍣","k":"prod","o":37},"salad_bar":{"de":"Salattheke","en":"Salad Bar","e":"🥗","k":"prod","o":38},"sandwich_bar":{"de":"Sandwichtheke","en":"Sandwich Bar","e":"🥪","k":"prod","o":39},"smoothie_mixer":{"de":"Smoothiemixer","en":"Smoothie Mixer","e":"🥤","k":"prod","o":40},"pasta_maker":{"de":"Nudelmaschine","en":"Pasta Maker","e":"🍜","k":"prod","o":41},"wok_kitchen":{"de":"Wokküche","en":"Wok Kitchen","e":"🥡","k":"prod","o":43},"hat_maker":{"de":"Hutmacher","en":"Hat Maker","e":"🎩","k":"prod","o":44},"pasta_kitchen":{"de":"Nudelküche","en":"Pasta Kitchen","e":"🍝","k":"prod","o":45},"hot_dog_stand":{"de":"Hotdogstand","en":"Hot Dog Stand","e":"🌭","k":"prod","o":46},"donut_maker":{"de":"Donutmaschine","en":"Donut Maker","e":"🍩","k":"prod","o":47},"taco_kitchen":{"de":"Tacoküche","en":"Taco Kitchen","e":"🌮","k":"prod","o":49},"tea_stand":{"de":"Teestand","en":"Tea Stand","e":"🍵","k":"prod","o":50},"fondue_pot":{"de":"Fonduetopf","en":"Fondue Pot","e":"🫕","k":"prod","o":51},"bath_kiosk":{"de":"Badkiosk","en":"Bath Kiosk","e":"🧼","k":"prod","o":52},"deep_fryer":{"de":"Fritteuse","en":"Deep Fryer","e":"🍟","k":"prod","o":53},"preservation_station":{"de":"Konservierungsstation","en":"Preservation Station","e":"🥒","k":"prod","o":54},"pottery_studio":{"de":"Töpferwerkstatt","en":"Pottery Studio","e":"🏺","k":"prod","o":55},"fudge_shop":{"de":"Karamellenshop","en":"Fudge Shop","e":"🍫","k":"prod","a":"fudge karamell","o":56},"yogurt_maker":{"de":"Joghurtmaschine","en":"Yogurt Maker","e":"🥄","k":"prod","o":57},"omelet_station":{"de":"Omelettstation","en":"Omelet Station","e":"🍳","k":"prod","a":"omelettstand","o":48},"essential_oils_lab":{"de":"Öllabor","en":"Essential Oils Lab","e":"🧪","k":"prod","o":42},"perfumerie":{"de":"Parfümerie","en":"Perfumerie","e":"🌸","k":"prod","o":60},"cupcake_maker":{"de":"Cupcakemaschine","en":"Cupcake Maker","e":"🧁","k":"prod","o":59},"waffle_maker":{"de":"Waffeleisen","en":"Waffle Maker","e":"🧇","k":"prod","o":61},"porridge_bar":{"de":"Haferbreitheke","en":"Porridge Bar","e":"🥣","k":"prod","o":62},"milkshake_bar":{"de":"Milchshake-Bar","en":"Milkshake Bar","e":"🍦","k":"prod","o":63},"stew_pot":{"de":"Schmortopf","en":"Stew Pot","e":"🍛","k":"prod","o":58},"doner_kebab_stand":{"de":"Döner-Kebab-Stand","en":"Doner Kebab Stand","e":"🥙","k":"prod","o":27}},"i":[{"id":"diamond","de":"Diamant","en":"Diamond","b":"mine","l":1,"t":0,"t3":0,"r":[],"o":1,"e":"💎"},{"id":"egg","de":"Ei","en":"Egg","b":"chicken","l":1,"t":20,"t3":20,"r":[["chicken_feed",1]],"o":1,"e":"🥚","a":"eier"},{"id":"wheat","de":"Weizen","en":"Wheat","b":"field","l":1,"t":2,"t3":2,"r":[],"o":1,"e":"🌾"},{"id":"bread","de":"Brot","en":"Bread","b":"bakery","l":2,"t":5,"t3":4,"r":[["wheat",3]],"o":1,"e":"🍞"},{"id":"corn","de":"Mais","en":"Corn","b":"field","l":2,"t":5,"t3":5,"r":[],"o":1,"e":"🌽"},{"id":"chicken_feed","de":"Hühnerfutter","en":"Chicken Feed","b":"feed_mill","l":3,"t":5,"t3":4,"r":[["corn",1],["wheat",2]],"o":3},{"id":"soybean","de":"Sojabohne","en":"Soybean","b":"field","l":5,"t":20,"t3":20,"r":[],"o":1,"e":"🫘","a":"soja sojabohnen"},{"id":"cow_feed","de":"Kuhfutter","en":"Cow Feed","b":"feed_mill","l":6,"t":10,"t3":8,"r":[["corn",1],["soybean",2]],"o":3},{"id":"milk","de":"Milch","en":"Milk","b":"cow","l":6,"t":60,"t3":60,"r":[["cow_feed",1]],"o":1,"e":"🥛"},{"id":"cream","de":"Sahne","en":"Cream","b":"dairy","l":6,"t":20,"t3":17,"r":[["milk",1]],"o":1},{"id":"brown_sugar","de":"Brauner Zucker","en":"Brown Sugar","b":"sugar_mill","l":7,"t":20,"t3":17,"r":[["sugarcane",1]],"o":1,"a":"zucker"},{"id":"corn_bread","de":"Maisbrot","en":"Corn Bread","b":"bakery","l":7,"t":30,"t3":25,"r":[["corn",2],["egg",2]],"o":1,"e":"🥖","a":"maisbrot"},{"id":"sugarcane","de":"Zuckerrohr","en":"Sugarcane","b":"field","l":7,"t":30,"t3":30,"r":[],"o":1,"e":"🎋"},{"id":"popcorn","de":"Popcorn","en":"Popcorn","b":"popcorn_pot","l":8,"t":30,"t3":25,"r":[["corn",2]],"o":1},{"id":"butter","de":"Butter","en":"Butter","b":"dairy","l":9,"t":30,"t3":25,"r":[["milk",2]],"o":1,"e":"🧈"},{"id":"carrot","de":"Karotte","en":"Carrot","b":"field","l":9,"t":10,"t3":10,"r":[],"o":1,"e":"🥕","a":"karotten möhre"},{"id":"pancake","de":"Pfannkuchen","en":"Pancake","b":"bbq_grill","l":9,"t":30,"t3":25,"r":[["brown_sugar",1],["egg",3]],"o":1,"e":"🥞"},{"id":"cookie","de":"Keks","en":"Cookie","b":"bakery","l":10,"t":60,"t3":51,"r":[["brown_sugar",1],["egg",2],["wheat",2]],"o":1,"e":"🍪"},{"id":"pig_feed","de":"Schweinefutter","en":"Pig Feed","b":"feed_mill","l":10,"t":20,"t3":17,"r":[["carrot",2],["soybean",1]],"o":3},{"id":"bacon","de":"Speck","en":"Bacon","b":"pig","l":10,"t":240,"t3":240,"r":[["pig_feed",1]],"o":1,"e":"🥓"},{"id":"bacon_and_eggs","de":"Speck und Eier","en":"Bacon And Eggs","b":"bbq_grill","l":11,"t":60,"t3":51,"r":[["bacon",2],["egg",4]],"o":1,"e":"🍳"},{"id":"cheese","de":"Käse","en":"Cheese","b":"dairy","l":12,"t":60,"t3":51,"r":[["milk",3]],"o":1,"e":"🧀"},{"id":"indigo","de":"Indigo","en":"Indigo","b":"field","l":13,"t":120,"t3":120,"r":[],"o":1,"e":"🪻"},{"id":"white_sugar","de":"Weißer Zucker","en":"White Sugar","b":"sugar_mill","l":13,"t":40,"t3":34,"r":[["sugarcane",2]],"o":1,"a":"zucker"},{"id":"carrot_pie","de":"Karottenkuchen","en":"Carrot Pie","b":"pie_oven","l":14,"t":60,"t3":51,"r":[["carrot",3],["egg",1],["wheat",2]],"o":1},{"id":"apple","de":"Apfel","en":"Apple","b":"tree","l":15,"t":960,"t3":960,"r":[],"o":1,"e":"🍎"},{"id":"pumpkin","de":"Kürbis","en":"Pumpkin","b":"field","l":15,"t":180,"t3":180,"r":[],"o":1,"e":"🎃"},{"id":"pumpkin_pie","de":"Kürbiskuchen","en":"Pumpkin Pie","b":"pie_oven","l":15,"t":120,"t3":102,"r":[["egg",1],["pumpkin",3],["wheat",2]],"o":1},{"id":"buttered_popcorn","de":"Butter-Popcorn","en":"Buttered Popcorn","b":"popcorn_pot","l":16,"t":60,"t3":51,"r":[["butter",1],["corn",2]],"o":1},{"id":"sheep_feed","de":"Schaffutter","en":"Sheep Feed","b":"feed_mill","l":16,"t":30,"t3":25,"r":[["soybean",1],["wheat",3]],"o":3},{"id":"wool","de":"Wolle","en":"Wool","b":"sheep","l":16,"t":360,"t3":360,"r":[["sheep_feed",1]],"o":1,"e":"🧶"},{"id":"sweater","de":"Pullover","en":"Sweater","b":"loom","l":17,"t":120,"t3":102,"r":[["wool",2]],"o":1},{"id":"cotton","de":"Baumwolle","en":"Cotton","b":"field","l":18,"t":150,"t3":150,"r":[],"o":1,"e":"☁️"},{"id":"cotton_fabric","de":"Baumwollstoff","en":"Cotton Fabric","b":"loom","l":18,"t":30,"t3":25,"r":[["cotton",3]],"o":1},{"id":"hamburger","de":"Hamburger","en":"Hamburger","b":"bbq_grill","l":18,"t":120,"t3":102,"r":[["bacon",2],["bread",2]],"o":1,"e":"🍔"},{"id":"syrup","de":"Sirup","en":"Syrup","b":"sugar_mill","l":18,"t":90,"t3":76,"r":[["sugarcane",4]],"o":1},{"id":"bacon_pie","de":"Speckkuchen","en":"Bacon Pie","b":"pie_oven","l":18,"t":180,"t3":153,"r":[["bacon",3],["egg",1],["wheat",2]],"o":1},{"id":"cotton_shirt","de":"Baumwollhemd","en":"Cotton Shirt","b":"sewing_machine","l":19,"t":45,"t3":38,"r":[["cotton_fabric",2]],"o":1,"e":"👕"},{"id":"blue_woolly_hat","de":"Blaue Wollmütze","en":"Blue Woolly Hat","b":"loom","l":19,"t":60,"t3":51,"r":[["indigo",1],["wool",1]],"o":1,"e":"🧢"},{"id":"raspberry_muffin","de":"Himbeer-Muffin","en":"Raspberry Muffin","b":"bakery","l":19,"t":45,"t3":38,"r":[["egg",1],["raspberry",2],["wheat",2]],"o":1,"e":"🧁"},{"id":"raspberry","de":"Himbeere","en":"Raspberry","b":"bush","l":19,"t":1080,"t3":1080,"r":[],"o":1,"e":"🌿"},{"id":"blue_sweater","de":"Blauer Pullover","en":"Blue Sweater","b":"loom","l":20,"t":180,"t3":153,"r":[["indigo",2],["wool",2]],"o":1},{"id":"wooly_chaps","de":"Cowboy-Chaps aus Wolle","en":"Wooly Chaps","b":"sewing_machine","l":21,"t":90,"t3":76,"r":[["cotton_fabric",1],["wool",3]],"o":1,"e":"👖","a":"chaps"},{"id":"carrot_cake","de":"Karottentorte","en":"Carrot Cake","b":"cake_oven","l":21,"t":90,"t3":76,"r":[["brown_sugar",1],["butter",1],["carrot",2]],"o":1},{"id":"cherry","de":"Kirsche","en":"Cherry","b":"tree","l":22,"t":1620,"t3":1620,"r":[],"o":1,"e":"🍒"},{"id":"red_berry_cake","de":"Beerentorte","en":"Red Berry Cake","b":"cake_oven","l":23,"t":60,"t3":51,"r":[["cherry",2],["egg",1],["milk",1],["raspberry",1]],"o":1,"e":"🍰"},{"id":"cream_cake","de":"Sahnetorte","en":"Cream Cake","b":"cake_oven","l":23,"t":180,"t3":153,"r":[["cream",1],["white_sugar",1],["wheat",5]],"o":1,"e":"🍰"},{"id":"gold_ore","de":"Golderz","en":"Gold Ore","b":"mine","l":24,"t":0,"t3":0,"r":[],"o":1,"e":"🪨"},{"id":"cheesecake","de":"Käsetorte","en":"Cheesecake","b":"cake_oven","l":24,"t":240,"t3":204,"r":[["cheese",1],["cookie",1]],"o":1,"e":"🍰","a":"käsekuchen"},{"id":"platinum_ore","de":"Platinerz","en":"Platinum Ore","b":"mine","l":24,"t":0,"t3":0,"r":[],"o":1,"e":"🪨"},{"id":"silver_bar","de":"Silberbarren","en":"Silver Bar","b":"smelter","l":24,"t":480,"t3":408,"r":[["silver_ore",3]],"o":1},{"id":"silver_ore","de":"Silbererz","en":"Silver Ore","b":"mine","l":24,"t":0,"t3":0,"r":[],"o":1,"e":"🪨"},{"id":"chili_pepper","de":"Chili","en":"Chili Pepper","b":"field","l":25,"t":240,"t3":240,"r":[],"o":1,"e":"🌶️","a":"chilischote"},{"id":"chili_popcorn","de":"Chili-Popcorn","en":"Chili Popcorn","b":"popcorn_pot","l":25,"t":120,"t3":102,"r":[["chili_pepper",2],["corn",2]],"o":1},{"id":"grilled_lamb_skewer","de":"Gegrillter Lammspieß","en":"Grilled Lamb Skewer","b":"bbq_grill","l":25,"t":20,"t3":17,"r":[["lamb_chop",2]],"o":1,"e":"🍢"},{"id":"gold_bar","de":"Goldbarren","en":"Gold Bar","b":"smelter","l":25,"t":720,"t3":612,"r":[["gold_ore",3]],"o":1},{"id":"lamb_feed","de":"Lammfutter","en":"Lamb Feed","b":"feed_mill","l":25,"t":10,"t3":8,"r":[["black_bean",4],["soybean",2]],"o":3},{"id":"lamb_chop","de":"Lammkotelett","en":"Lamb Chop","b":"lamb","l":25,"t":30,"t3":30,"r":[["lamb_feed",1]],"o":1,"e":"🍖"},{"id":"platinum_bar","de":"Platinbarren","en":"Platinum Bar","b":"smelter","l":25,"t":960,"t3":816,"r":[["platinum_ore",3]],"o":1},{"id":"black_bean","de":"Schwarze Bohne","en":"Black Bean","b":"field","l":25,"t":10,"t3":10,"r":[],"o":1,"e":"🫘"},{"id":"violet_dress","de":"Violettes Kleid","en":"Violet Dress","b":"sewing_machine","l":25,"t":135,"t3":114,"r":[["cotton_fabric",2],["indigo",1],["raspberry",1]],"o":1,"e":"👗"},{"id":"blackberry_muffin","de":"Brombeer-Muffin","en":"Blackberry Muffin","b":"bakery","l":26,"t":45,"t3":38,"r":[["blackberry",2],["egg",2],["wheat",1]],"o":1,"e":"🧁"},{"id":"blackberry","de":"Brombeere","en":"Blackberry","b":"bush","l":26,"t":1920,"t3":1920,"r":[],"o":1,"e":"🫐"},{"id":"carrot_juice","de":"Karottensaft","en":"Carrot Juice","b":"juice_press","l":26,"t":30,"t3":25,"r":[["carrot",3]],"o":1},{"id":"fish_burger","de":"Fischburger","en":"Fish Burger","b":"bbq_grill","l":27,"t":120,"t3":102,"r":[["bread",2],["chili_pepper",1],["fish_fillet",2]],"o":1,"e":"🍔"},{"id":"fish_fillet","de":"Fischfilet","en":"Fish Fillet","b":"fishing","l":27,"t":0,"t3":0,"r":[],"o":1,"e":"🐟","a":"fisch"},{"id":"apple_pie","de":"Apfelkuchen","en":"Apple Pie","b":"pie_oven","l":28,"t":150,"t3":127,"r":[["apple",3],["egg",1],["syrup",1],["wheat",2]],"o":1},{"id":"apple_juice","de":"Apfelsaft","en":"Apple Juice","b":"juice_press","l":28,"t":120,"t3":102,"r":[["apple",2]],"o":1},{"id":"fish_pie","de":"Fischpastete","en":"Fish Pie","b":"pie_oven","l":28,"t":120,"t3":102,"r":[["egg",1],["fish_fillet",3],["wheat",2]],"o":1},{"id":"vanilla_ice_cream","de":"Vanilleeis","en":"Vanilla Ice Cream","b":"ice_cream_maker","l":29,"t":120,"t3":102,"r":[["cream",1],["milk",1],["white_sugar",1]],"o":1},{"id":"blueberry","de":"Blaubeere","en":"Blueberry","b":"bush","l":30,"t":2040,"t3":2040,"r":[],"o":1,"e":"🫐"},{"id":"roasted_tomatoes","de":"Grilltomaten","en":"Roasted Tomatoes","b":"bbq_grill","l":30,"t":90,"t3":76,"r":[["tomato",2]],"o":1,"e":"🍅"},{"id":"cherry_juice","de":"Kirschsaft","en":"Cherry Juice","b":"juice_press","l":30,"t":150,"t3":127,"r":[["cherry",2]],"o":1},{"id":"tomato","de":"Tomate","en":"Tomato","b":"field","l":30,"t":360,"t3":360,"r":[],"o":1,"e":"🍅","a":"tomaten"},{"id":"berry_juice","de":"Beerensaft","en":"Berry Juice","b":"juice_press","l":31,"t":180,"t3":153,"r":[["blackberry",1],["raspberry",1]],"o":1},{"id":"blueberry_cheesecake","de":"Blaubeer-Käsetorte","en":"Blueberry Cheesecake","b":"cake_oven","l":31,"t":240,"t3":204,"r":[["cheesecake",1],["blueberry",2]],"o":1,"e":"🍰"},{"id":"tomato_juice","de":"Tomatensaft","en":"Tomato Juice","b":"juice_press","l":31,"t":90,"t3":76,"r":[["tomato",3]],"o":1},{"id":"lamb_doner_wrap","de":"Lamm-Döner-Wrap","en":"Lamb Doner Wrap","b":"doner_kebab_stand","l":32,"t":20,"t3":17,"r":[["grilled_lamb_skewer",1],["tomato",1],["bread",1]],"o":1},{"id":"spicy_bean_doner","de":"Scharfer Bohnen-Döner","en":"Spicy Bean Doner","b":"doner_kebab_stand","l":32,"t":30,"t3":25,"r":[["black_bean",3],["chili_pepper",3],["cheese",2],["corn_bread",1]],"o":1},{"id":"goat_feed","de":"Ziegenfutter","en":"Goat Feed","b":"feed_mill","l":32,"t":40,"t3":34,"r":[["carrot",2],["corn",1],["wheat",1]],"o":3},{"id":"goat_milk","de":"Ziegenmilch","en":"Goat Milk","b":"goat","l":32,"t":480,"t3":480,"r":[["goat_feed",1]],"o":1,"e":"🍼"},{"id":"blueberry_muffin","de":"Blaubeer-Muffin","en":"Blueberry Muffin","b":"bakery","l":33,"t":45,"t3":38,"r":[["blueberry",2],["egg",2],["wheat",1]],"o":1,"e":"🧁"},{"id":"cherry_popsicle","de":"Kirscheis am Stiel","en":"Cherry Popsicle","b":"ice_cream_maker","l":33,"t":180,"t3":153,"r":[["cherry_juice",1],["syrup",1]],"o":1},{"id":"coal","de":"Kohle","en":"Coal","b":"mine","l":33,"t":0,"t3":0,"r":[],"o":1,"e":"⚫"},{"id":"pizza","de":"Pizza","en":"Pizza","b":"bakery","l":33,"t":15,"t3":12,"r":[["cheese",1],["tomato",1],["wheat",2]],"o":1,"e":"🍕"},{"id":"refined_coal","de":"Veredelte Kohle","en":"Refined Coal","b":"smelter","l":33,"t":360,"t3":306,"r":[["coal",3]],"o":1,"e":"⚫"},{"id":"goat_cheese","de":"Ziegenkäse","en":"Goat Cheese","b":"dairy","l":33,"t":90,"t3":76,"r":[["goat_milk",2]],"o":1,"e":"🧀"},{"id":"iron_bar","de":"Eisenbarren","en":"Iron Bar","b":"smelter","l":34,"t":420,"t3":357,"r":[["iron_ore",3]],"o":1},{"id":"iron_ore","de":"Eisenerz","en":"Iron Ore","b":"mine","l":34,"t":0,"t3":0,"r":[],"o":1,"e":"🪨"},{"id":"strawberry","de":"Erdbeere","en":"Strawberry","b":"field","l":34,"t":480,"t3":480,"r":[],"o":1,"e":"🍓","a":"erdbeeren"},{"id":"strawberry_ice_cream","de":"Erdbeereis","en":"Strawberry Ice Cream","b":"ice_cream_maker","l":34,"t":240,"t3":204,"r":[["cream",1],["milk",1],["strawberry",3],["white_sugar",1]],"o":1},{"id":"feta_pie","de":"Fetakuchen","en":"Feta Pie","b":"pie_oven","l":34,"t":90,"t3":76,"r":[["egg",1],["goat_cheese",1],["wheat",2]],"o":1},{"id":"meat_bucket","de":"Fleischeimer","en":"Meat Bucket","b":"feed_mill","l":34,"t":45,"t3":38,"r":[["fish_fillet",3],["carrot",5]],"o":1},{"id":"wheat_bundle","de":"Weizenbündel","en":"Wheat Bundle","b":"feed_mill","l":34,"t":90,"t3":76,"r":[["wheat",75]],"o":1},{"id":"apple_jam","de":"Apfelmarmelade","en":"Apple Jam","b":"jam_maker","l":35,"t":360,"t3":306,"r":[["apple",3]],"o":1},{"id":"strawberry_cake","de":"Erdbeertorte","en":"Strawberry Cake","b":"cake_oven","l":35,"t":180,"t3":153,"r":[["cream",1],["strawberry",2],["wheat",3],["white_sugar",1]],"o":1,"e":"🍰"},{"id":"potato","de":"Kartoffel","en":"Potato","b":"field","l":35,"t":220,"t3":220,"r":[],"o":1,"e":"🥔","a":"kartoffeln"},{"id":"baked_potato","de":"Ofenkartoffel","en":"Baked Potato","b":"bbq_grill","l":35,"t":35,"t3":29,"r":[["cheese",1],["chili_pepper",1],["cream",1],["potato",2]],"o":1,"e":"🥔"},{"id":"casserole","de":"Auflauf","en":"Casserole","b":"pie_oven","l":36,"t":120,"t3":102,"r":[["bacon",2],["cheese",1],["egg",2],["potato",2]],"o":1},{"id":"raspberry_jam","de":"Himbeermarmelade","en":"Raspberry Jam","b":"jam_maker","l":36,"t":420,"t3":357,"r":[["raspberry",3]],"o":1},{"id":"cacao","de":"Kakaobohne","en":"Cacao","b":"tree","l":36,"t":2040,"t3":2040,"r":[],"o":1,"e":"🍫","a":"kakao"},{"id":"chocolate_cake","de":"Schokotorte","en":"Chocolate Cake","b":"cake_oven","l":36,"t":120,"t3":102,"r":[["butter",1],["cacao",2],["brown_sugar",1]],"o":1,"a":"schokoladentorte"},{"id":"blackberry_jam","de":"Brombeermarmelade","en":"Blackberry Jam","b":"jam_maker","l":37,"t":480,"t3":408,"r":[["blackberry",3]],"o":1},{"id":"spicy_pizza","de":"Scharfe Pizza","en":"Spicy Pizza","b":"bakery","l":37,"t":15,"t3":12,"r":[["cheese",1],["chili_pepper",1],["tomato",1],["wheat",2]],"o":1,"e":"🍕"},{"id":"bracelet","de":"Armband","en":"Bracelet","b":"jeweler","l":38,"t":100,"t3":84,"r":[["gold_bar",1],["silver_bar",2]],"o":1,"e":"📿"},{"id":"potato_feta_cake","de":"Feta-Kartoffel-Törtchen","en":"Potato Feta Cake","b":"cake_oven","l":38,"t":120,"t3":102,"r":[["egg",4],["goat_cheese",1],["potato",1]],"o":1},{"id":"cherry_jam","de":"Kirschmarmelade","en":"Cherry Jam","b":"jam_maker","l":38,"t":420,"t3":357,"r":[["cherry",3]],"o":1},{"id":"necklace","de":"Halskette","en":"Necklace","b":"jeweler","l":39,"t":180,"t3":153,"r":[["gold_bar",1],["platinum_bar",1],["silver_bar",2]],"o":1,"e":"📿"},{"id":"honey","de":"Honig","en":"Honey","b":"honey_extractor","l":39,"t":20,"t3":17,"r":[["honeycomb",2]],"o":1},{"id":"honeycomb","de":"Honigwabe","en":"Honeycomb","b":"beehive","l":39,"t":0,"t3":0,"r":[],"o":1,"e":"🍯","a":"honigwaben wabe"},{"id":"potato_bread","de":"Kartoffelbrot","en":"Potato Bread","b":"bakery","l":39,"t":45,"t3":38,"r":[["butter",1],["egg",3],["potato",2],["white_sugar",1]],"o":1},{"id":"chocolate_ice_cream","de":"Schokoladeneis","en":"Chocolate Ice Cream","b":"ice_cream_maker","l":39,"t":150,"t3":127,"r":[["cream",1],["cacao",2],["milk",1],["white_sugar",1]],"o":1},{"id":"shepherds_pie","de":"Shepherds Pie","en":"Shepherd's Pie","b":"pie_oven","l":39,"t":100,"t3":85,"r":[["bacon",2],["carrot",2],["potato",2],["pumpkin",2]],"o":1},{"id":"diamond_ring","de":"Diamantring","en":"Diamond Ring","b":"jeweler","l":40,"t":240,"t3":204,"r":[["diamond",1],["gold_bar",2],["platinum_bar",2]],"o":1,"e":"💍"},{"id":"honey_popcorn","de":"Honig-Popcorn","en":"Honey Popcorn","b":"popcorn_pot","l":40,"t":90,"t3":76,"r":[["corn",2],["honey",2]],"o":1},{"id":"iron_bracelet","de":"Eisenarmband","en":"Iron Bracelet","b":"jeweler","l":41,"t":90,"t3":76,"r":[["iron_bar",2],["refined_coal",2],["silver_bar",1]],"o":1,"e":"📿"},{"id":"fish_and_chips","de":"Fisch mit Pommes","en":"Fish And Chips","b":"bbq_grill","l":41,"t":90,"t3":76,"r":[["fish_fillet",2],["potato",3]],"o":1,"e":"🍟"},{"id":"espresso","de":"Espresso","en":"Espresso","b":"coffee_kiosk","l":42,"t":5,"t3":4,"r":[["coffee_bean",3],["white_sugar",1]],"o":1},{"id":"honey_apple_cake","de":"Honig-Apfelkuchen","en":"Honey Apple Cake","b":"cake_oven","l":42,"t":200,"t3":170,"r":[["apple",2],["egg",2],["honey",2],["wheat",2]],"o":1},{"id":"coffee_bean","de":"Kaffeebohne","en":"Coffee Bean","b":"bush","l":42,"t":1440,"t3":1440,"r":[],"o":1,"e":"☕"},{"id":"caffe_latte","de":"Caffè Latte","en":"Caffe Latte","b":"coffee_kiosk","l":43,"t":10,"t3":8,"r":[["coffee_bean",2],["milk",1],["white_sugar",1]],"o":1},{"id":"lobster_tail","de":"Hummerschwanz","en":"Lobster Tail","b":"lobster_pool","l":44,"t":360,"t3":360,"r":[],"o":1,"e":"🦞","a":"hummer"},{"id":"chocolate_popcorn","de":"Schoko-Popcorn","en":"Chocolate Popcorn","b":"popcorn_pot","l":44,"t":150,"t3":127,"r":[["cacao",2],["corn",2]],"o":1},{"id":"soothing_pad","de":"Entspannungskissen","en":"Soothing Pad","b":"sewing_machine","l":45,"t":60,"t3":51,"r":[["cotton_fabric",2],["wheat",5],["chamomile",5]],"o":1},{"id":"chamomile","de":"Kamille","en":"Chamomile","b":"field","l":45,"t":20,"t3":20,"r":[],"o":1,"e":"🌼"},{"id":"caffe_mocha","de":"Mokka","en":"Caffe Mocha","b":"coffee_kiosk","l":45,"t":15,"t3":12,"r":[["coffee_bean",1],["cream",1],["cacao",2]],"o":1},{"id":"frutti_di_mare_pizza","de":"Pizza Frutti di Mare","en":"Frutti di Mare Pizza","b":"bakery","l":45,"t":15,"t3":12,"r":[["cheese",1],["fish_fillet",1],["lobster_tail",1],["wheat",2]],"o":1,"e":"🍕"},{"id":"raspberry_mocha","de":"Himbeer-Mokka","en":"Raspberry Mocha","b":"coffee_kiosk","l":46,"t":30,"t3":25,"r":[["cacao",1],["coffee_bean",1],["cream",1],["raspberry",1]],"o":1},{"id":"lobster_soup","de":"Hummersuppe","en":"Lobster Soup","b":"soup_kitchen","l":46,"t":150,"t3":127,"r":[["chili_pepper",2],["cream",1],["lobster_tail",2],["tomato",1]],"o":1},{"id":"lamb_soup","de":"Lammsuppe","en":"Lamb Soup","b":"soup_kitchen","l":46,"t":120,"t3":102,"r":[["grilled_lamb_skewer",1],["potato",1],["carrot",2]],"o":1},{"id":"hot_chocolate","de":"Heiße Schokolade","en":"Hot Chocolate","b":"coffee_kiosk","l":47,"t":25,"t3":21,"r":[["cacao",2],["cream",1],["milk",1],["white_sugar",1]],"o":1},{"id":"tomato_soup","de":"Tomatensuppe","en":"Tomato Soup","b":"soup_kitchen","l":47,"t":90,"t3":76,"r":[["chili_pepper",1],["goat_cheese",1],["tomato_juice",1],["tomato",2]],"o":1},{"id":"beeswax","de":"Bienenwachs","en":"Beeswax","b":"honey_extractor","l":48,"t":45,"t3":38,"r":[["honeycomb",3]],"o":1},{"id":"strawberry_candle","de":"Erdbeerkerze","en":"Strawberry Candle","b":"candle_maker","l":48,"t":120,"t3":102,"r":[["beeswax",1],["strawberry",2]],"o":1},{"id":"lobster_skewer","de":"Hummerspieß","en":"Lobster Skewer","b":"bbq_grill","l":48,"t":40,"t3":34,"r":[["chili_pepper",1],["honey",1],["lobster_tail",1]],"o":1,"e":"🍢"},{"id":"red_scarf","de":"Roter Schal","en":"Red Scarf","b":"loom","l":48,"t":150,"t3":127,"r":[["strawberry",2],["wool",2]],"o":1,"e":"🧣"},{"id":"pumpkin_soup","de":"Kürbissuppe","en":"Pumpkin Soup","b":"soup_kitchen","l":49,"t":120,"t3":102,"r":[["butter",1],["carrot",2],["honey",1],["pumpkin",3]],"o":1},{"id":"rustic_bouquet","de":"Rustikaler Strauß","en":"Rustic Bouquet","b":"flower_shop","l":49,"t":45,"t3":38,"r":[["wheat",5],["indigo",3],["cotton",3]],"o":1},{"id":"asparagus","de":"Spargel","en":"Asparagus","b":"field","l":49,"t":360,"t3":360,"r":[],"o":1,"e":"🌱"},{"id":"asparagus_quiche","de":"Spargelquiche","en":"Asparagus Quiche","b":"pie_oven","l":49,"t":120,"t3":102,"r":[["asparagus",2],["egg",2],["cheese",1],["wheat",4]],"o":1},{"id":"duck_feather","de":"Entenfeder","en":"Duck Feather","b":"duck_salon","l":50,"t":180,"t3":180,"r":[],"o":1,"e":"🪶","a":"federn"},{"id":"strawberry_jam","de":"Erdbeermarmelade","en":"Strawberry Jam","b":"jam_maker","l":50,"t":450,"t3":382,"r":[["strawberry",3]],"o":1},{"id":"sesame","de":"Sesam","en":"Sesame","b":"field","l":50,"t":60,"t3":60,"r":[],"o":1,"e":"🌱"},{"id":"sesame_ice_cream","de":"Sesam-Eiscreme","en":"Sesame Ice Cream","b":"ice_cream_maker","l":50,"t":120,"t3":102,"r":[["cream",1],["sesame",3],["brown_sugar",1]],"o":1},{"id":"caramel_apple","de":"Kandierter Apfel","en":"Caramel Apple","b":"candy_machine","l":51,"t":120,"t3":102,"r":[["apple",1],["syrup",2]],"o":1,"e":"🍎"},{"id":"pillow","de":"Kissen","en":"Pillow","b":"sewing_machine","l":51,"t":180,"t3":153,"r":[["cotton_fabric",2],["duck_feather",3]],"o":1,"e":"🛏️"},{"id":"asparagus_soup","de":"Spargelsuppe","en":"Asparagus Soup","b":"soup_kitchen","l":51,"t":60,"t3":51,"r":[["asparagus",3],["cream",2]],"o":1},{"id":"pineapple","de":"Ananas","en":"Pineapple","b":"field","l":52,"t":30,"t3":30,"r":[],"o":1,"e":"🍍"},{"id":"pineapple_juice","de":"Ananassaft","en":"Pineapple Juice","b":"juice_press","l":52,"t":45,"t3":38,"r":[["pineapple",3]],"o":1},{"id":"raspberry_candle","de":"Himbeerkerze","en":"Raspberry Candle","b":"candle_maker","l":52,"t":105,"t3":89,"r":[["beeswax",1],["raspberry",2]],"o":1},{"id":"toffee","de":"Toffee","en":"Toffee","b":"candy_machine","l":52,"t":90,"t3":76,"r":[["butter",1],["wheat",1],["white_sugar",1]],"o":1},{"id":"fish_soup","de":"Fischsuppe","en":"Fish Soup","b":"soup_kitchen","l":53,"t":180,"t3":153,"r":[["carrot",1],["fish_fillet",2],["milk",1],["potato",3]],"o":1},{"id":"lily","de":"Lilie","en":"Lily","b":"field","l":53,"t":90,"t3":90,"r":[],"o":1,"e":"🌷"},{"id":"bean_dip","de":"Bohnendip","en":"Bean Dip","b":"sauce_maker","l":54,"t":40,"t3":34,"r":[["black_bean",3],["tomato",1],["chili_pepper",1]],"o":1},{"id":"fancy_cake","de":"Schicke Torte","en":"Fancy Cake","b":"cake_oven","l":54,"t":15,"t3":12,"r":[["cream_cake",1],["lily",3],["raspberry",3],["gold_ore",1]],"o":1},{"id":"chocolate","de":"Schokolade","en":"Chocolate","b":"candy_machine","l":54,"t":1200,"t3":1020,"r":[["cacao",3],["cream",1],["white_sugar",1]],"o":1,"e":"🍫"},{"id":"soy_sauce","de":"Sojasoße","en":"Soy Sauce","b":"sauce_maker","l":54,"t":180,"t3":153,"r":[["soybean",9],["wheat",1]],"o":1},{"id":"rice","de":"Reis","en":"Rice","b":"field","l":56,"t":45,"t3":45,"r":[],"o":1,"e":"🍚"},{"id":"sushi_roll","de":"Sushirolle","en":"Sushi Roll","b":"sushi_bar","l":56,"t":60,"t3":51,"r":[["fish_fillet",1],["rice",15],["soy_sauce",1]],"o":1,"e":"🍣"},{"id":"lollipop","de":"Lutscher","en":"Lollipop","b":"candy_machine","l":57,"t":720,"t3":612,"r":[["cherry",1],["strawberry",2],["syrup",1]],"o":1,"e":"🍭"},{"id":"olive","de":"Olive","en":"Olive","b":"tree","l":57,"t":1440,"t3":1440,"r":[],"o":1,"e":"🫒"},{"id":"bean_salad","de":"Bohnensalat","en":"Bean Salad","b":"salad_bar","l":58,"t":60,"t3":51,"r":[["black_bean",3],["tomato",1],["lettuce",2],["corn",1]],"o":1},{"id":"feta_salad","de":"Fetasalat","en":"Feta Salad","b":"salad_bar","l":58,"t":90,"t3":76,"r":[["goat_cheese",2],["lettuce",3],["olive",2],["roasted_tomatoes",2]],"o":1},{"id":"lettuce","de":"Kopfsalat","en":"Lettuce","b":"field","l":58,"t":210,"t3":210,"r":[],"o":1,"e":"🥬","a":"salat"},{"id":"tower_doner_supreme","de":"Turm-Döner Supreme","en":"Tower Doner Supreme","b":"doner_kebab_stand","l":58,"t":40,"t3":34,"r":[["lamb_chop",3],["corn_bread",1],["goat_cheese",1],["lettuce",3]],"o":1},{"id":"blanket","de":"Decke","en":"Blanket","b":"sewing_machine","l":59,"t":210,"t3":178,"r":[["cotton_fabric",3],["duck_feather",5],["pumpkin",1]],"o":1,"e":"🛌"},{"id":"lobster_sushi","de":"Hummersushi","en":"Lobster Sushi","b":"sushi_bar","l":59,"t":60,"t3":51,"r":[["lobster_tail",1],["rice",15],["soy_sauce",1]],"o":1,"e":"🍣"},{"id":"jelly_beans","de":"Geleebohnen","en":"Jelly Beans","b":"candy_machine","l":60,"t":1440,"t3":1224,"r":[["blackberry_jam",1],["raspberry_jam",1],["white_sugar",1]],"o":1,"e":"🫘"},{"id":"garlic","de":"Knoblauch","en":"Garlic","b":"field","l":60,"t":30,"t3":30,"r":[],"o":1,"e":"🧄"},{"id":"garlic_bread","de":"Knoblauchbrot","en":"Garlic Bread","b":"bbq_grill","l":60,"t":15,"t3":12,"r":[["bread",2],["butter",1],["garlic",4]],"o":1,"e":"🥖"},{"id":"olive_oil","de":"Olivenöl","en":"Olive Oil","b":"sauce_maker","l":60,"t":45,"t3":38,"r":[["olive",3]],"o":1,"e":"🫒"},{"id":"veggie_bagel","de":"Vegetarischer Bagel","en":"Veggie Bagel","b":"sandwich_bar","l":61,"t":40,"t3":34,"r":[["bread",2],["lettuce",3],["olive_oil",1],["tomato",2]],"o":1,"e":"🥯"},{"id":"peanuts","de":"Erdnüsse","en":"Peanuts","b":"bush","l":62,"t":0,"t3":0,"r":[],"o":1,"e":"🥜","a":"erdnuss"},{"id":"caramel_latte","de":"Latte Macchiato mit Karamell","en":"Caramel Latte","b":"coffee_kiosk","l":62,"t":15,"t3":12,"r":[["coffee_bean",2],["toffee",1],["milk",1]],"o":1},{"id":"mayonnaise","de":"Mayonnaise","en":"Mayonnaise","b":"sauce_maker","l":62,"t":15,"t3":12,"r":[["egg",4],["olive_oil",1]],"o":1},{"id":"blt_salad","de":"Specksalat","en":"BLT Salad","b":"salad_bar","l":62,"t":105,"t3":89,"r":[["bacon",2],["lettuce",3],["mayonnaise",1],["roasted_tomatoes",1]],"o":1},{"id":"egg_sushi","de":"Eiersushi","en":"Egg Sushi","b":"sushi_bar","l":63,"t":120,"t3":102,"r":[["brown_sugar",1],["egg",4],["rice",15],["soy_sauce",1]],"o":1,"e":"🍣"},{"id":"honey_peanuts","de":"Honigerdnüsse","en":"Honey Peanuts","b":"candy_machine","l":63,"t":40,"t3":34,"r":[["honey",1],["peanuts",1]],"o":1,"e":"🥜"},{"id":"sunflower","de":"Sonnenblume","en":"Sunflower","b":"field","l":63,"t":90,"t3":90,"r":[],"o":1,"e":"🌻"},{"id":"berry_smoothie","de":"Beerensmoothie","en":"Berry Smoothie","b":"smoothie_mixer","l":64,"t":75,"t3":63,"r":[["blackberry",3],["strawberry",3],["raspberry",3]],"o":1},{"id":"seafood_salad","de":"Meeresfrüchte-Salat","en":"Seafood Salad","b":"salad_bar","l":64,"t":120,"t3":102,"r":[["fish_fillet",1],["lettuce",3],["lobster_tail",1],["mayonnaise",1]],"o":1},{"id":"snack_mix","de":"Snackmix","en":"Snack Mix","b":"popcorn_pot","l":64,"t":45,"t3":38,"r":[["corn",2],["sesame",1],["peanuts",1]],"o":1},{"id":"pineapple_cake","de":"Ananaskuchen","en":"Pineapple Cake","b":"cake_oven","l":65,"t":75,"t3":63,"r":[["pineapple",3],["egg",2],["cherry",2],["wheat",4]],"o":1},{"id":"cabbage_soup","de":"Kohlsuppe","en":"Cabbage Soup","b":"soup_kitchen","l":65,"t":90,"t3":76,"r":[["cabbage",3],["bacon",2],["potato",2],["carrot",2]],"o":1},{"id":"cabbage","de":"Rotkohl","en":"Cabbage","b":"field","l":65,"t":45,"t3":45,"r":[],"o":1,"e":"🥬","a":"kohl"},{"id":"chocolate_pie","de":"Schokoladenkuchen","en":"Chocolate Pie","b":"pie_oven","l":65,"t":75,"t3":63,"r":[["wheat",3],["cacao",3],["egg",1],["peanuts",1]],"o":1},{"id":"bacon_toast","de":"Specksalat auf Toast","en":"Bacon Toast","b":"sandwich_bar","l":65,"t":100,"t3":85,"r":[["bacon",2],["bread",2],["lettuce",3],["mayonnaise",1]],"o":1,"a":"speck toast"},{"id":"bright_bouquet","de":"Strahlender Strauß","en":"Bright Bouquet","b":"flower_shop","l":65,"t":20,"t3":17,"r":[["sunflower",5],["indigo",3],["cotton",1],["iron_ore",5]],"o":1},{"id":"egg_sandwich","de":"Ei-Sandwich","en":"Egg Sandwich","b":"sandwich_bar","l":66,"t":80,"t3":68,"r":[["bread",2],["egg",2],["lettuce",3],["mayonnaise",1]],"o":1},{"id":"green_smoothie","de":"Grüner Smoothie","en":"Green Smoothie","b":"smoothie_mixer","l":66,"t":45,"t3":38,"r":[["apple",1],["lemon",1],["lettuce",5]],"o":1},{"id":"olive_dip","de":"Olivendip","en":"Olive Dip","b":"sauce_maker","l":66,"t":45,"t3":38,"r":[["olive",3],["bread",2],["lemon",1],["fish_fillet",1]],"o":1},{"id":"lemon","de":"Zitrone","en":"Lemon","b":"tree","l":66,"t":1740,"t3":1740,"r":[],"o":1,"e":"🍋"},{"id":"lemon_curd","de":"Zitronencreme","en":"Lemon Curd","b":"sauce_maker","l":66,"t":25,"t3":21,"r":[["butter",1],["egg",2],["lemon",2],["white_sugar",1]],"o":1},{"id":"fresh_pasta","de":"Frische Nudeln","en":"Fresh Pasta","b":"pasta_maker","l":67,"t":15,"t3":12,"r":[["egg",1],["wheat",2]],"o":1},{"id":"grilled_asparagus","de":"Gegrillter Spargel","en":"Grilled Asparagus","b":"bbq_grill","l":67,"t":75,"t3":63,"r":[["asparagus",5],["bacon",3],["lemon",1]],"o":1},{"id":"pasta_salad","de":"Nudelsalat","en":"Pasta Salad","b":"salad_bar","l":67,"t":150,"t3":127,"r":[["fresh_pasta",4],["lemon",2],["olive_oil",1],["tomato",2]],"o":1},{"id":"lemon_pie","de":"Zitronenkuchen","en":"Lemon Pie","b":"pie_oven","l":67,"t":135,"t3":114,"r":[["egg",1],["lemon_curd",1],["wheat",2]],"o":1},{"id":"peanut_butter_milkshake","de":"Erdnussbutter-Milchshake","en":"Peanut Butter Milkshake","b":"ice_cream_maker","l":68,"t":100,"t3":85,"r":[["peanuts",1],["milk",1],["cream",1],["cacao",3]],"o":1,"e":"🥤"},{"id":"grilled_onion","de":"Grillzwiebel","en":"Grilled Onion","b":"bbq_grill","l":68,"t":60,"t3":51,"r":[["butter",1],["onion",2]],"o":1,"e":"🧅"},{"id":"lemon_cake","de":"Zitronentorte","en":"Lemon Cake","b":"cake_oven","l":68,"t":150,"t3":127,"r":[["cream",1],["egg",2],["lemon_curd",2],["wheat",3]],"o":1},{"id":"onion","de":"Zwiebel","en":"Onion","b":"field","l":68,"t":300,"t3":300,"r":[],"o":1,"e":"🧅"},{"id":"lemon_essential_oil","de":"Ätherisches Zitronenöl","en":"Lemon Essential Oil","b":"essential_oils_lab","l":68,"t":10,"t3":8,"r":[["lemon",3]],"o":1},{"id":"fried_rice","de":"Gebratener Reis","en":"Fried Rice","b":"wok_kitchen","l":69,"t":60,"t3":51,"r":[["rice",5],["egg",5]],"o":1,"e":"🍚"},{"id":"honey_toast","de":"Honigtoast","en":"Honey Toast","b":"sandwich_bar","l":69,"t":60,"t3":51,"r":[["bread",1],["egg",1],["honey",1],["milk",1]],"o":1},{"id":"lamb_stir_fry","de":"Lammpfanne","en":"Lamb Stir Fry","b":"wok_kitchen","l":69,"t":120,"t3":102,"r":[["rice",3],["grilled_lamb_skewer",1],["chili_pepper",2],["sesame",1]],"o":1},{"id":"tomato_sauce","de":"Tomatensoße","en":"Tomato Sauce","b":"sauce_maker","l":69,"t":30,"t3":25,"r":[["brown_sugar",1],["lemon",1],["tomato",2]],"o":1},{"id":"blueberry_chutney","de":"Blaubeerchutney","en":"Blueberry Chutney","b":"jam_maker","l":70,"t":240,"t3":204,"r":[["brown_sugar",1],["blueberry",3],["onion",1],["lemon",1]],"o":1},{"id":"cloche_hat","de":"Cloche","en":"Cloche Hat","b":"hat_maker","l":70,"t":120,"t3":102,"r":[["strawberry",2],["wool",6]],"o":1,"e":"👒"},{"id":"cucumber","de":"Gurke","en":"Cucumber","b":"field","l":70,"t":35,"t3":35,"r":[],"o":1,"e":"🥒"},{"id":"cucumber_smoothie","de":"Gurkensmoothie","en":"Cucumber Smoothie","b":"smoothie_mixer","l":70,"t":40,"t3":34,"r":[["cucumber",3],["honey",1],["pineapple",3]],"o":1},{"id":"yogurt_smoothie","de":"Joghurtsmoothie","en":"Yogurt Smoothie","b":"smoothie_mixer","l":70,"t":60,"t3":51,"r":[["cherry",1],["cream",1],["raspberry",2],["white_sugar",1]],"o":1},{"id":"flower_shawl","de":"Blumenschal","en":"Flower Shawl","b":"loom","l":71,"t":90,"t3":76,"r":[["wool",2],["sunflower",3],["blackberry",1]],"o":1,"e":"🧣"},{"id":"peanut_butter_and_jelly_sandwich","de":"Erdnussbutter-Marmelade-Sandwich","en":"Peanut Butter and Jelly Sandwich","b":"sandwich_bar","l":71,"t":25,"t3":21,"r":[["bread",2],["raspberry_jam",1],["peanuts",1]],"o":1},{"id":"orange","de":"Orange","en":"Orange","b":"tree","l":71,"t":1860,"t3":1860,"r":[],"o":1,"e":"🍊"},{"id":"orange_juice","de":"Orangensaft","en":"Orange Juice","b":"juice_press","l":71,"t":120,"t3":102,"r":[["orange",2]],"o":1},{"id":"gnocchi","de":"Gnocchi","en":"Gnocchi","b":"pasta_kitchen","l":72,"t":80,"t3":68,"r":[["potato",4],["tomato",3],["wheat",2],["butter",2]],"o":1},{"id":"beetroot","de":"Rote Bete","en":"Beetroot","b":"field","l":72,"t":40,"t3":40,"r":[],"o":1,"e":"🌱"},{"id":"winter_veggies","de":"Wintergemüse","en":"Winter Veggies","b":"bbq_grill","l":72,"t":25,"t3":21,"r":[["beetroot",2],["carrot",3],["potato",2],["pumpkin",2]],"o":1,"e":"🥕"},{"id":"lemon_candle","de":"Zitronenkerze","en":"Lemon Candle","b":"candle_maker","l":72,"t":135,"t3":114,"r":[["beeswax",1],["lemon",2]],"o":1},{"id":"onion_soup","de":"Zwiebelsuppe","en":"Onion Soup","b":"soup_kitchen","l":72,"t":150,"t3":127,"r":[["bread",2],["cheese",1],["onion",3]],"o":1},{"id":"top_hat","de":"Zylinder","en":"Top Hat","b":"hat_maker","l":72,"t":210,"t3":178,"r":[["cotton_fabric",3],["duck_feather",1],["refined_coal",1]],"o":1,"e":"🎩"},{"id":"gracious_bouquet","de":"Eleganter Strauß","en":"Gracious Bouquet","b":"flower_shop","l":73,"t":40,"t3":34,"r":[["cotton_fabric",1],["lily",5],["gold_ore",1],["diamond",1]],"o":1},{"id":"noodle_soup","de":"Nudelsuppe","en":"Noodle Soup","b":"soup_kitchen","l":73,"t":120,"t3":102,"r":[["carrot",2],["chili_pepper",1],["egg",2],["rice_noodles",3]],"o":1},{"id":"rice_noodles","de":"Reisnudeln","en":"Rice Noodles","b":"pasta_maker","l":73,"t":20,"t3":17,"r":[["rice",5]],"o":1,"e":"🍜"},{"id":"veggie_lasagna","de":"Gemüselasagne","en":"Veggie Lasagna","b":"pasta_kitchen","l":74,"t":100,"t3":85,"r":[["tomato_sauce",1],["fresh_pasta",3],["carrot",1],["cheese",1]],"o":1},{"id":"veggie_platter","de":"Gemüseplatte","en":"Veggie Platter","b":"salad_bar","l":74,"t":120,"t3":102,"r":[["bell_pepper",2],["carrot",2],["tomato",2],["cream",1]],"o":1},{"id":"marmalade","de":"Orangenmarmelade","en":"Marmalade","b":"jam_maker","l":74,"t":510,"t3":433,"r":[["orange",3]],"o":1},{"id":"bell_pepper","de":"Paprika","en":"Bell Pepper","b":"field","l":74,"t":270,"t3":270,"r":[],"o":1,"e":"🫑"},{"id":"sun_hat","de":"Sonnenhut","en":"Sun Hat","b":"hat_maker","l":74,"t":150,"t3":127,"r":[["duck_feather",2],["indigo",1],["raspberry",1],["wool",3]],"o":1,"e":"👒"},{"id":"chamomile_essential_oil","de":"Ätherisches Kamillenöl","en":"Chamomile Essential Oil","b":"essential_oils_lab","l":74,"t":10,"t3":8,"r":[["chamomile",5]],"o":1},{"id":"hot_dog","de":"Hotdog","en":"Hot Dog","b":"hot_dog_stand","l":75,"t":30,"t3":25,"r":[["bacon",2],["bread",1],["tomato_sauce",1]],"o":1},{"id":"coleslaw","de":"Krautsalat","en":"Coleslaw","b":"salad_bar","l":75,"t":75,"t3":63,"r":[["cabbage",3],["carrot",2],["mayonnaise",1]],"o":1},{"id":"cotton_candy","de":"Zuckerwatte","en":"Cotton Candy","b":"candy_machine","l":75,"t":30,"t3":25,"r":[["white_sugar",3],["strawberry",1]],"o":1,"e":"🍭"},{"id":"plain_donut","de":"Einfacher Donut","en":"Plain Donut","b":"donut_maker","l":76,"t":15,"t3":12,"r":[["milk",1],["white_sugar",1],["egg",1],["wheat",3]],"o":1},{"id":"big_sushi_roll","de":"Große Sushirolle","en":"Big Sushi Roll","b":"sushi_bar","l":76,"t":90,"t3":76,"r":[["lettuce",5],["rice",20],["fish_fillet",1],["egg",3]],"o":1,"e":"🍣"},{"id":"peach","de":"Pfirsich","en":"Peach","b":"tree","l":76,"t":1800,"t3":1800,"r":[],"o":1,"e":"🍑"},{"id":"peach_tart","de":"Pfirsichkuchen","en":"Peach Tart","b":"pie_oven","l":76,"t":150,"t3":127,"r":[["cream",1],["egg",2],["peach",3],["wheat",2]],"o":1},{"id":"beetroot_salad","de":"Rote-Bete-Salat","en":"Beetroot Salad","b":"salad_bar","l":76,"t":45,"t3":38,"r":[["beetroot",3],["goat_cheese",1]],"o":1},{"id":"tofu_dog","de":"Tofudog","en":"Tofu Dog","b":"hot_dog_stand","l":76,"t":45,"t3":38,"r":[["lettuce",3],["soybean",6],["tomato",4]],"o":1},{"id":"colorful_omelet","de":"Buntes Omelett","en":"Colorful Omelet","b":"omelet_station","l":77,"t":60,"t3":51,"r":[["egg",2],["carrot",2],["bell_pepper",1],["cabbage",1]],"o":1},{"id":"spring_omelet","de":"Frühlingsomelett","en":"Spring Omelet","b":"omelet_station","l":77,"t":40,"t3":34,"r":[["egg",2],["asparagus",2],["butter",1]],"o":1},{"id":"salsa","de":"Salsa","en":"Salsa","b":"sauce_maker","l":77,"t":20,"t3":17,"r":[["chili_pepper",2],["onion",2],["tomato",2]],"o":1},{"id":"spicy_bean_taco","de":"Scharfer Bohnentaco","en":"Spicy Bean Taco","b":"taco_kitchen","l":77,"t":120,"t3":102,"r":[["taco",1],["black_bean",2]],"o":1},{"id":"taco","de":"Taco","en":"Taco","b":"taco_kitchen","l":77,"t":45,"t3":38,"r":[["corn_bread",1],["bacon",1],["salsa",1]],"o":1},{"id":"affogato","de":"Affogato","en":"Affogato","b":"ice_cream_maker","l":78,"t":20,"t3":17,"r":[["vanilla_ice_cream",1],["espresso",1]],"o":1},{"id":"corn_dog","de":"Corndog","en":"Corn Dog","b":"hot_dog_stand","l":78,"t":60,"t3":51,"r":[["bacon",4],["corn",4],["olive_oil",1]],"o":1},{"id":"ginger","de":"Ingwer","en":"Ginger","b":"field","l":78,"t":150,"t3":150,"r":[],"o":1,"e":"🫚"},{"id":"potato_soup","de":"Kartoffelsuppe","en":"Potato Soup","b":"soup_kitchen","l":78,"t":150,"t3":127,"r":[["milk",1],["onion",2],["potato",3]],"o":1},{"id":"orange_sorbet","de":"Orangensorbet","en":"Orange Sorbet","b":"ice_cream_maker","l":78,"t":210,"t3":178,"r":[["honey",1],["orange",2]],"o":1},{"id":"sesame_brittle","de":"Sesamkrokant","en":"Sesame Brittle","b":"candy_machine","l":78,"t":60,"t3":51,"r":[["sesame",3],["ginger",1],["honey",1]],"o":1},{"id":"summer_rolls","de":"Sommerrollen","en":"Summer Rolls","b":"salad_bar","l":78,"t":60,"t3":51,"r":[["rice_noodles",2],["carrot",2],["lettuce",1],["chili_pepper",1]],"o":1},{"id":"sprinkled_donut","de":"Bestreuter Donut","en":"Sprinkled Donut","b":"donut_maker","l":79,"t":20,"t3":17,"r":[["plain_donut",1],["cacao",2]],"o":1},{"id":"fish_taco","de":"Fischtaco","en":"Fish Taco","b":"taco_kitchen","l":79,"t":90,"t3":76,"r":[["chili_pepper",2],["corn_bread",2],["fish_fillet",1],["lemon",1]],"o":1},{"id":"cucumber_sandwich","de":"Gurkensandwich","en":"Cucumber Sandwich","b":"sandwich_bar","l":79,"t":35,"t3":29,"r":[["cucumber",2],["mayonnaise",1],["bread",2]],"o":1},{"id":"cheese_omelet","de":"Käseomelett","en":"Cheese Omelet","b":"omelet_station","l":79,"t":90,"t3":76,"r":[["egg",3],["cheese",2],["tomato",2],["onion",1]],"o":1},{"id":"lobster_pasta","de":"Nudeln mit Hummer","en":"Lobster Pasta","b":"pasta_kitchen","l":79,"t":120,"t3":102,"r":[["lobster_tail",1],["cream",2],["fresh_pasta",3],["tomato",4]],"o":1},{"id":"peach_jam","de":"Pfirsichmarmelade","en":"Peach Jam","b":"jam_maker","l":79,"t":480,"t3":408,"r":[["peach",3]],"o":1},{"id":"spicy_fish","de":"Pikanter Fisch","en":"Spicy Fish","b":"wok_kitchen","l":79,"t":90,"t3":76,"r":[["fish_fillet",1],["chili_pepper",3],["garlic",5],["olive_oil",1]],"o":1},{"id":"stuffed_peppers","de":"Gefüllte Paprikaschoten","en":"Stuffed Peppers","b":"bbq_grill","l":80,"t":20,"t3":17,"r":[["bell_pepper",3],["bacon",1],["rice",3],["cheese",1]],"o":1,"e":"🫑"},{"id":"green_tea","de":"Grüner Tee","en":"Green Tea","b":"tea_stand","l":80,"t":30,"t3":25,"r":[["tea_leaf",5]],"o":1},{"id":"tea_leaf","de":"Teeblätter","en":"Tea Leaf","b":"field","l":80,"t":390,"t3":390,"r":[],"o":1,"e":"🍃","a":"tee teeblatt"},{"id":"onion_dog","de":"Zwiebeldog","en":"Onion Dog","b":"hot_dog_stand","l":80,"t":75,"t3":63,"r":[["bacon",2],["bread",1],["chili_pepper",1],["onion",3]],"o":1},{"id":"ginger_essential_oil","de":"Ätherisches Ingweröl","en":"Ginger Essential Oil","b":"essential_oils_lab","l":80,"t":20,"t3":17,"r":[["ginger",5]],"o":1},{"id":"milk_tea","de":"Milchtee","en":"Milk Tea","b":"tea_stand","l":81,"t":45,"t3":38,"r":[["milk",1],["tea_leaf",3]],"o":1,"e":"🧋"},{"id":"bell_pepper_soup","de":"Paprikasuppe","en":"Bell Pepper Soup","b":"soup_kitchen","l":81,"t":60,"t3":51,"r":[["bread",1],["olive_oil",1],["chili_pepper",1],["bell_pepper",2]],"o":1},{"id":"chocolate_fondue","de":"Schokoladenfondue","en":"Chocolate Fondue","b":"fondue_pot","l":81,"t":25,"t3":21,"r":[["chocolate",1],["strawberry",3]],"o":1},{"id":"fruit_salad","de":"Fruchtsalat","en":"Fruit Salad","b":"salad_bar","l":82,"t":120,"t3":102,"r":[["blackberry",2],["honey",1],["orange",1],["strawberry",3]],"o":1},{"id":"crunchy_donut","de":"Knuspriger Donut","en":"Crunchy Donut","b":"donut_maker","l":82,"t":30,"t3":25,"r":[["plain_donut",1],["cacao",1],["peanuts",1]],"o":1},{"id":"peony","de":"Pfingstrose","en":"Peony","b":"field","l":82,"t":240,"t3":240,"r":[],"o":1,"e":"🌸"},{"id":"quesadilla","de":"Quesadilla","en":"Quesadilla","b":"taco_kitchen","l":82,"t":60,"t3":51,"r":[["cheese",1],["chili_pepper",2],["wheat",4]],"o":1},{"id":"broccoli","de":"Brokkoli","en":"Broccoli","b":"field","l":83,"t":90,"t3":90,"r":[],"o":1,"e":"🥦"},{"id":"honey_tea","de":"Honigtee","en":"Honey Tea","b":"tea_stand","l":83,"t":40,"t3":34,"r":[["honey",1],["tea_leaf",3]],"o":1},{"id":"pasta_carbonara","de":"Nudeln alla Carbonara","en":"Pasta Carbonara","b":"pasta_kitchen","l":83,"t":150,"t3":127,"r":[["fresh_pasta",3],["bacon",2],["egg",1],["cheese",1]],"o":1},{"id":"broccoli_pasta","de":"Nudeln mit Brokkoli","en":"Broccoli Pasta","b":"pasta_kitchen","l":83,"t":60,"t3":51,"r":[["broccoli",3],["cheese",1],["fresh_pasta",3]],"o":1},{"id":"peach_ice_cream","de":"Pfirsicheis","en":"Peach Ice Cream","b":"ice_cream_maker","l":83,"t":180,"t3":153,"r":[["cream",1],["honey",1],["peach",2]],"o":1},{"id":"rice_omelet","de":"Reisomelett","en":"Rice Omelet","b":"omelet_station","l":83,"t":120,"t3":102,"r":[["egg",3],["rice",1],["tomato_sauce",2]],"o":1},{"id":"colorful_candles","de":"Bunte Kerzen","en":"Colorful Candles","b":"candle_maker","l":84,"t":110,"t3":93,"r":[["beeswax",1],["raspberry",1],["carrot",1]],"o":1},{"id":"onion_melt","de":"Gegrilltes Zwiebel-Käse-Sandwich","en":"Onion Melt","b":"sandwich_bar","l":84,"t":90,"t3":76,"r":[["corn_bread",2],["onion",3],["cheese",1]],"o":1,"a":"zwiebel käse sandwich"},{"id":"honey_soap","de":"Honigseife","en":"Honey Soap","b":"bath_kiosk","l":84,"t":60,"t3":51,"r":[["goat_milk",1],["cacao",2],["honeycomb",1]],"o":1},{"id":"summer_salad","de":"Sommersalat","en":"Summer Salad","b":"salad_bar","l":84,"t":180,"t3":153,"r":[["goat_cheese",1],["onion",3],["peach",1],["tomato",3]],"o":1},{"id":"grapes","de":"Trauben","en":"Grapes","b":"field","l":84,"t":180,"t3":180,"r":[],"o":1,"e":"🍇","a":"weintrauben"},{"id":"grape_juice","de":"Traubensaft","en":"Grape Juice","b":"juice_press","l":84,"t":150,"t3":127,"r":[["grapes",2]],"o":1},{"id":"lemon_lotion","de":"Zitronenlotion","en":"Lemon Lotion","b":"bath_kiosk","l":84,"t":75,"t3":63,"r":[["olive_oil",1],["lemon",1]],"o":1},{"id":"mint","de":"Minze","en":"Mint","b":"field","l":85,"t":180,"t3":180,"r":[],"o":1,"e":"🌿"},{"id":"mint_ice_cream","de":"Minzeis","en":"Mint Ice Cream","b":"ice_cream_maker","l":85,"t":135,"t3":114,"r":[["cream",1],["white_sugar",1],["mint",2],["cacao",1]],"o":1},{"id":"grape_jam","de":"Traubenmarmelade","en":"Grape Jam","b":"jam_maker","l":85,"t":390,"t3":331,"r":[["grapes",3]],"o":1},{"id":"mint_essential_oil","de":"Ätherisches Minzöl","en":"Mint Essential Oil","b":"essential_oils_lab","l":85,"t":15,"t3":12,"r":[["mint",3]],"o":1},{"id":"flower_crown","de":"Blumenkrone","en":"Flower Crown","b":"hat_maker","l":86,"t":120,"t3":102,"r":[["peony",5],["cotton",4]],"o":1,"e":"🌸"},{"id":"peanut_noodles","de":"Erdnussnudeln","en":"Peanut Noodles","b":"wok_kitchen","l":86,"t":45,"t3":38,"r":[["ginger",1],["rice_noodles",1],["soy_sauce",1],["peanuts",1]],"o":1},{"id":"gingerbread_cookie","de":"Lebkuchenkeks","en":"Gingerbread Cookie","b":"bakery","l":86,"t":30,"t3":25,"r":[["wheat",5],["butter",1],["syrup",1],["ginger",2]],"o":1,"e":"🍪"},{"id":"cream_donut","de":"Sahnedonut","en":"Cream Donut","b":"donut_maker","l":86,"t":25,"t3":21,"r":[["plain_donut",1],["cream",1],["brown_sugar",1]],"o":1},{"id":"bacon_fondue","de":"Speckfondue","en":"Bacon Fondue","b":"fondue_pot","l":86,"t":30,"t3":25,"r":[["bacon",3],["broccoli",1],["bell_pepper",1],["olive_oil",1]],"o":1},{"id":"lemon_tea","de":"Zitronentee","en":"Lemon Tea","b":"tea_stand","l":86,"t":20,"t3":17,"r":[["lemon",1],["tea_leaf",3]],"o":1},{"id":"broccoli_soup","de":"Brokkolisuppe","en":"Broccoli Soup","b":"soup_kitchen","l":87,"t":75,"t3":63,"r":[["broccoli",3],["onion",1],["potato",3]],"o":1},{"id":"potato_omelet","de":"Kartoffelomelett","en":"Potato Omelet","b":"omelet_station","l":87,"t":75,"t3":63,"r":[["egg",3],["potato",1],["bacon",3]],"o":1},{"id":"nachos","de":"Nachos","en":"Nachos","b":"taco_kitchen","l":87,"t":75,"t3":63,"r":[["cheese",1],["corn",4],["salsa",1]],"o":1},{"id":"bacon_fries","de":"Pommes mit Speck","en":"Bacon Fries","b":"deep_fryer","l":87,"t":25,"t3":21,"r":[["chili_pepper",1],["bacon",2],["potato",4],["garlic",1]],"o":1,"e":"🍟"},{"id":"spicy_pasta","de":"Scharfe Nudeln","en":"Spicy Pasta","b":"pasta_kitchen","l":87,"t":90,"t3":76,"r":[["fresh_pasta",3],["tomato_sauce",1],["chili_pepper",3],["onion",2]],"o":1},{"id":"apple_ginger_tea","de":"Apfel-Ingwer-Tee","en":"Apple Ginger Tea","b":"tea_stand","l":88,"t":30,"t3":25,"r":[["ginger",1],["apple",2],["tea_leaf",1]],"o":1},{"id":"banana","de":"Banane","en":"Banana","b":"tree","l":88,"t":1620,"t3":1620,"r":[],"o":1,"e":"🍌"},{"id":"iced_banana_latte","de":"Eiskaffee mit Banane","en":"Iced Banana Latte","b":"coffee_kiosk","l":88,"t":20,"t3":17,"r":[["banana",1],["coffee_bean",2],["milk",1]],"o":1},{"id":"mixed_smoothie","de":"Gemischter Smoothie","en":"Mixed Smoothie","b":"smoothie_mixer","l":88,"t":30,"t3":25,"r":[["lemon",1],["orange",2],["peach",2]],"o":1},{"id":"passion_fruit","de":"Passionsfrucht","en":"Passion Fruit","b":"field","l":88,"t":60,"t3":60,"r":[],"o":1,"e":"🌱"},{"id":"passion_fruit_juice","de":"Passionsfruchtsaft","en":"Passion Fruit Juice","b":"juice_press","l":88,"t":45,"t3":38,"r":[["passion_fruit",2]],"o":1},{"id":"bacon_donut","de":"Schinkendonut","en":"Bacon Donut","b":"donut_maker","l":88,"t":30,"t3":25,"r":[["plain_donut",1],["bacon",3],["syrup",1]],"o":1},{"id":"fruit_cake","de":"Früchtebrot","en":"Fruit Cake","b":"cake_oven","l":89,"t":180,"t3":153,"r":[["cherry",2],["grapes",2],["orange",2],["wheat",3]],"o":1},{"id":"tofu_stir_fry","de":"Gebratener Tofu","en":"Tofu Stir Fry","b":"wok_kitchen","l":89,"t":75,"t3":63,"r":[["soybean",3],["onion",3],["broccoli",3],["sesame",3]],"o":1},{"id":"orange_tea","de":"Orangentee","en":"Orange Tea","b":"tea_stand","l":89,"t":40,"t3":34,"r":[["orange",1],["tea_leaf",3]],"o":1},{"id":"mushroom","de":"Pilz","en":"Mushroom","b":"field","l":89,"t":20,"t3":20,"r":[],"o":1,"e":"🍄","a":"pilze"},{"id":"mushroom_salad","de":"Pilzsalat","en":"Mushroom Salad","b":"salad_bar","l":89,"t":60,"t3":51,"r":[["mushroom",3],["lettuce",1],["potato",2],["bacon",1]],"o":1},{"id":"eggplant","de":"Aubergine","en":"Eggplant","b":"field","l":90,"t":40,"t3":40,"r":[],"o":1,"e":"🍆"},{"id":"grilled_eggplant","de":"Gegrillte Aubergine","en":"Grilled Eggplant","b":"bbq_grill","l":90,"t":40,"t3":34,"r":[["eggplant",3],["salsa",1]],"o":1,"e":"🍆"},{"id":"candy_bouquet","de":"Süßer Strauß","en":"Candy Bouquet","b":"flower_shop","l":90,"t":20,"t3":17,"r":[["peony",3],["toffee",1],["caramel_apple",1]],"o":1},{"id":"banana_bread","de":"Bananenbrot","en":"Banana Bread","b":"bakery","l":91,"t":30,"t3":25,"r":[["banana",3],["egg",1],["grapes",2],["wheat",3]],"o":1},{"id":"pickles","de":"Eingelegte Gurken","en":"Pickles","b":"preservation_station","l":91,"t":240,"t3":204,"r":[["cucumber",3],["onion",2],["lemon",1]],"o":1},{"id":"hand_pies","de":"Hand-Pies","en":"Hand Pies","b":"deep_fryer","l":91,"t":20,"t3":17,"r":[["apple_jam",1],["egg",2],["wheat",5]],"o":1,"e":"🥧"},{"id":"cheese_fondue","de":"Käsefondue","en":"Cheese Fondue","b":"fondue_pot","l":91,"t":20,"t3":17,"r":[["potato_bread",1],["cheese",1],["mushroom",2],["tomato",1]],"o":1},{"id":"iced_tea","de":"Eistee","en":"Iced Tea","b":"tea_stand","l":92,"t":30,"t3":25,"r":[["peach",1],["tea_leaf",3]],"o":1,"e":"🧋"},{"id":"birthday_bouquet","de":"Geburtstagsstrauß","en":"Birthday Bouquet","b":"flower_shop","l":92,"t":20,"t3":17,"r":[["cherry_juice",1],["peony",3],["lily",1],["indigo",1]],"o":1},{"id":"watermelon_juice","de":"Melonensaft","en":"Watermelon Juice","b":"juice_press","l":92,"t":60,"t3":51,"r":[["watermelon",2]],"o":1},{"id":"passion_fruit_pie","de":"Passionsfruchtkuchen","en":"Passion Fruit Pie","b":"pie_oven","l":92,"t":50,"t3":42,"r":[["passion_fruit",3],["wheat",2],["egg",1]],"o":1},{"id":"goat_cheese_toast","de":"Toast mit Ziegenkäse","en":"Goat Cheese Toast","b":"sandwich_bar","l":92,"t":50,"t3":42,"r":[["bread",1],["goat_cheese",1],["grapes",3]],"o":1},{"id":"watermelon","de":"Wassermelone","en":"Watermelon","b":"field","l":92,"t":300,"t3":300,"r":[],"o":1,"e":"🍉"},{"id":"filled_donut","de":"Gefüllter Donut","en":"Filled Donut","b":"donut_maker","l":93,"t":35,"t3":29,"r":[["plain_donut",1],["raspberry_jam",1]],"o":1},{"id":"exfoliating_soap","de":"Peeling-Seife","en":"Exfoliating Soap","b":"bath_kiosk","l":93,"t":60,"t3":51,"r":[["cacao",2],["coffee_bean",2],["raspberry",1]],"o":1},{"id":"black_sesame_smoothie","de":"Schwarzer-Sesam-Smoothie","en":"Black Sesame Smoothie","b":"smoothie_mixer","l":93,"t":45,"t3":38,"r":[["sesame",3],["banana",1],["goat_milk",2]],"o":1},{"id":"soft_bouquet","de":"Zarter Strauß","en":"Soft Bouquet","b":"flower_shop","l":93,"t":30,"t3":25,"r":[["peony",4],["cotton",1],["cotton_fabric",1]],"o":1},{"id":"banana_pancakes","de":"Bananenpfannkuchen","en":"Banana Pancakes","b":"bbq_grill","l":94,"t":60,"t3":51,"r":[["banana",1],["blackberry",2],["cream",1],["wheat",3]],"o":1,"e":"🥞"},{"id":"plum","de":"Pflaume","en":"Plum","b":"tree","l":94,"t":1440,"t3":1440,"r":[],"o":1,"e":"🌳"},{"id":"plum_jam","de":"Pflaumenmarmelade","en":"Plum Jam","b":"jam_maker","l":94,"t":300,"t3":255,"r":[["plum",3]],"o":1},{"id":"tea_pot","de":"Teekanne","en":"Tea Pot","b":"pottery_studio","l":94,"t":220,"t3":187,"r":[["clay",3],["coffee_bean",1],["gold_ore",1]],"o":1,"e":"🫖"},{"id":"clay","de":"Ton","en":"Clay","b":"field","l":94,"t":110,"t3":110,"r":[],"o":1,"e":"🟫"},{"id":"floral_candle","de":"Blumenkerze","en":"Floral Candle","b":"candle_maker","l":95,"t":120,"t3":102,"r":[["beeswax",1],["peony",2],["sunflower",2],["indigo",3]],"o":1},{"id":"canned_fish","de":"Dosenfisch","en":"Canned Fish","b":"preservation_station","l":95,"t":220,"t3":187,"r":[["fish_fillet",2],["chili_pepper",1],["olive_oil",1]],"o":1,"e":"🥫"},{"id":"hummus","de":"Hummus","en":"Hummus","b":"sauce_maker","l":95,"t":30,"t3":25,"r":[["chickpea",3],["lemon",2],["garlic",1]],"o":1},{"id":"chickpea","de":"Kichererbse","en":"Chickpea","b":"field","l":95,"t":60,"t3":60,"r":[],"o":1,"e":"🫛"},{"id":"chocolate_roll","de":"Schokoladenrolle","en":"Chocolate Roll","b":"cake_oven","l":95,"t":90,"t3":76,"r":[["cacao",5],["cream",1],["wheat",3],["mint",3]],"o":1},{"id":"banana_split","de":"Bananensplit","en":"Banana Split","b":"ice_cream_maker","l":96,"t":210,"t3":178,"r":[["banana",1],["cherry",3],["cream",1]],"o":1},{"id":"fish_skewer","de":"Fischspieß","en":"Fish Skewer","b":"bbq_grill","l":96,"t":30,"t3":25,"r":[["fish_fillet",1],["mushroom",3],["ginger",1],["sesame",2]],"o":1,"e":"🍢"},{"id":"passion_fruit_jam","de":"Passionsfruchtmarmelade","en":"Passion Fruit Jam","b":"jam_maker","l":96,"t":320,"t3":272,"r":[["passion_fruit",3]],"o":1},{"id":"potted_plant","de":"Topfpflanze","en":"Potted Plant","b":"pottery_studio","l":96,"t":220,"t3":187,"r":[["clay",3],["sunflower",1]],"o":1,"e":"🪴"},{"id":"mango","de":"Mango","en":"Mango","b":"tree","l":97,"t":1920,"t3":1920,"r":[],"o":1,"e":"🥭"},{"id":"mango_juice","de":"Mangosaft","en":"Mango Juice","b":"juice_press","l":97,"t":50,"t3":42,"r":[["mango",2]],"o":1},{"id":"mint_tea","de":"Minztee","en":"Mint Tea","b":"tea_stand","l":97,"t":35,"t3":29,"r":[["tea_leaf",3],["mint",1],["watermelon",1]],"o":1},{"id":"mushroom_pot_pie","de":"Pilzpastete","en":"Mushroom Pot Pie","b":"pie_oven","l":97,"t":60,"t3":51,"r":[["mushroom",3],["cabbage",3],["wheat",3],["egg",2]],"o":1},{"id":"flower_pendant","de":"Blumenanhänger","en":"Flower Pendant","b":"jeweler","l":98,"t":60,"t3":51,"r":[["peony",3],["platinum_bar",1],["gold_bar",2]],"o":1,"e":"📿"},{"id":"chili_poppers","de":"Chilihäppchen","en":"Chili Poppers","b":"deep_fryer","l":98,"t":40,"t3":34,"r":[["chili_pepper",3],["wheat",1],["bacon",3],["cheese",1]],"o":1,"e":"🌶️"},{"id":"falafel","de":"Falafel","en":"Falafel","b":"deep_fryer","l":98,"t":55,"t3":46,"r":[["chili_pepper",1],["chickpea",3],["onion",2],["garlic",2]],"o":1,"e":"🧆"},{"id":"kimchi","de":"Kimchi","en":"Kimchi","b":"preservation_station","l":98,"t":300,"t3":255,"r":[["cabbage",5],["ginger",1],["chili_pepper",1],["garlic",1]],"o":1,"e":"🥬"},{"id":"honey_face_mask","de":"Honiggesichtsmaske","en":"Honey Face Mask","b":"bath_kiosk","l":99,"t":90,"t3":76,"r":[["egg",2],["honey",1],["lemon",1]],"o":1},{"id":"eggplant_parmesan","de":"Parmigiana","en":"Eggplant Parmesan","b":"pie_oven","l":99,"t":45,"t3":38,"r":[["eggplant",3],["cheese",1],["tomato_sauce",1]],"o":1},{"id":"clay_mug","de":"Tontasse","en":"Clay Mug","b":"pottery_studio","l":99,"t":200,"t3":170,"r":[["clay",3],["indigo",2],["peony",1]],"o":1},{"id":"rich_fudge","de":"Vollrahmkaramelle","en":"Rich Fudge","b":"fudge_shop","l":99,"t":120,"t3":102,"r":[["cacao",3],["butter",3],["white_sugar",2]],"o":1},{"id":"fried_candy_bar","de":"Frittierter Schokoriegel","en":"Fried Candy Bar","b":"deep_fryer","l":100,"t":15,"t3":12,"r":[["cacao",3],["cookie",1],["peanuts",1]],"o":1,"e":"🍫"},{"id":"cocoa_smoothie","de":"Kakaosmoothie","en":"Cocoa Smoothie","b":"smoothie_mixer","l":100,"t":40,"t3":34,"r":[["banana",2],["cacao",3],["milk",1]],"o":1},{"id":"chamomile_tea","de":"Kamillentee","en":"Chamomile Tea","b":"tea_stand","l":100,"t":20,"t3":17,"r":[["chamomile",5],["honeycomb",1]],"o":1},{"id":"tart_dressing","de":"Passionsfrucht-Dressing","en":"Tart Dressing","b":"sauce_maker","l":100,"t":30,"t3":25,"r":[["passion_fruit",2],["chili_pepper",2],["honey",1]],"o":1},{"id":"tropical_fondue","de":"Tropisches Fondue","en":"Tropical Fondue","b":"fondue_pot","l":100,"t":35,"t3":29,"r":[["white_sugar",1],["cream",2],["pineapple",3],["mango",2]],"o":1},{"id":"coconut","de":"Kokosnuss","en":"Coconut","b":"tree","l":101,"t":2160,"t3":2160,"r":[],"o":1,"e":"🥥"},{"id":"macaroon","de":"Makrone","en":"Macaroon","b":"bakery","l":101,"t":30,"t3":25,"r":[["cacao",1],["coconut",2],["white_sugar",2]],"o":1,"e":"🍪"},{"id":"mushroom_pasta","de":"Pilznudeln","en":"Mushroom Pasta","b":"pasta_kitchen","l":101,"t":75,"t3":63,"r":[["mushroom",5],["fresh_pasta",3],["goat_milk",1]],"o":1},{"id":"coconut_ice_cream","de":"Kokoseis","en":"Coconut Ice Cream","b":"ice_cream_maker","l":102,"t":15,"t3":12,"r":[["coconut",2],["syrup",1]],"o":1},{"id":"mint_fudge","de":"Minzkaramelle","en":"Mint Fudge","b":"fudge_shop","l":102,"t":150,"t3":127,"r":[["butter",2],["cacao",2],["white_sugar",1],["mint",3]],"o":1},{"id":"plum_smoothie","de":"Pflaumensmoothie","en":"Plum Smoothie","b":"smoothie_mixer","l":102,"t":35,"t3":29,"r":[["plum",3],["grapes",1],["mint",1],["honey",1]],"o":1},{"id":"dried_fruit","de":"Trockenobst","en":"Dried Fruit","b":"preservation_station","l":102,"t":180,"t3":153,"r":[["grapes",1],["raspberry",1],["strawberry",1],["orange",1]],"o":1,"e":"🍇"},{"id":"plain_yogurt","de":"Naturjoghurt","en":"Plain Yogurt","b":"yogurt_maker","l":103,"t":120,"t3":102,"r":[["milk",3],["cream",2]],"o":1},{"id":"samosa","de":"Samosa","en":"Samosa","b":"deep_fryer","l":103,"t":75,"t3":63,"r":[["chickpea",2],["wheat",4],["chili_pepper",1],["potato",3]],"o":1,"e":"🥟"},{"id":"chili_fudge","de":"Chilikaramelle","en":"Chili Fudge","b":"fudge_shop","l":104,"t":170,"t3":145,"r":[["butter",2],["cacao",2],["white_sugar",1],["chili_pepper",3]],"o":1},{"id":"guava","de":"Guave","en":"Guava","b":"tree","l":104,"t":2040,"t3":2040,"r":[],"o":1,"e":"🌳"},{"id":"guava_compote","de":"Guavenkompott","en":"Guava Compote","b":"preservation_station","l":104,"t":260,"t3":221,"r":[["guava",2],["lemon",1],["white_sugar",1]],"o":1,"e":"🫙"},{"id":"guava_juice","de":"Guavensaft","en":"Guava Juice","b":"juice_press","l":104,"t":55,"t3":46,"r":[["guava",2]],"o":1},{"id":"mushroom_soup","de":"Pilzsuppe","en":"Mushroom Soup","b":"soup_kitchen","l":104,"t":80,"t3":68,"r":[["mushroom",3],["milk",1],["onion",2]],"o":1},{"id":"tropical_smoothie","de":"Tropischer Smoothie","en":"Tropical Smoothie","b":"smoothie_mixer","l":104,"t":40,"t3":34,"r":[["coconut",1],["banana",1],["passion_fruit",2],["mango",2]],"o":1},{"id":"strawberry_yogurt","de":"Erdbeerjoghurt","en":"Strawberry Yogurt","b":"yogurt_maker","l":105,"t":40,"t3":34,"r":[["plain_yogurt",1],["strawberry_jam",1]],"o":1},{"id":"fruit_sorbet","de":"Fruchtsorbet","en":"Fruit Sorbet","b":"ice_cream_maker","l":106,"t":60,"t3":51,"r":[["guava",1],["passion_fruit",1],["mango",2],["white_sugar",3]],"o":1},{"id":"veggie_bouquet","de":"Gemüsebouquet","en":"Veggie Bouquet","b":"flower_shop","l":106,"t":15,"t3":12,"r":[["broccoli",3],["tomato",3],["mushroom",3],["cotton_fabric",1]],"o":1},{"id":"chickpea_stew","de":"Kichererbseneintopf","en":"Chickpea Stew","b":"stew_pot","l":106,"t":90,"t3":76,"r":[["coconut",1],["tomato",2],["chickpea",3]],"o":1,"a":"kicherbohneneintopf"},{"id":"pomegranate","de":"Granatapfel","en":"Pomegranate","b":"tree","l":107,"t":1620,"t3":1620,"r":[],"o":1,"e":"🌳"},{"id":"pomegranate_tea","de":"Granatapfeltee","en":"Pomegranate Tea","b":"tea_stand","l":107,"t":40,"t3":34,"r":[["tea_leaf",4],["pomegranate",1]],"o":1},{"id":"pomegranate_cake","de":"Granatapfeltorte","en":"Pomegranate Cake","b":"cake_oven","l":108,"t":160,"t3":136,"r":[["pomegranate",1],["egg",2],["cream",2],["wheat",6]],"o":1},{"id":"lemon_fudge","de":"Zitronenkaramelle","en":"Lemon Fudge","b":"fudge_shop","l":108,"t":110,"t3":93,"r":[["butter",2],["lemon",2],["white_sugar",2],["milk",3]],"o":1},{"id":"chili_stew","de":"Chili-Eintopf","en":"Chili Stew","b":"stew_pot","l":109,"t":120,"t3":102,"r":[["chili_pepper",3],["bacon",2],["onion",2],["cream",1]],"o":1},{"id":"plain_cupcake","de":"Einfacher Cupcake","en":"Plain Cupcake","b":"cupcake_maker","l":109,"t":40,"t3":34,"r":[["milk",2],["white_sugar",3],["egg",1],["wheat",5]],"o":1},{"id":"guava_cupcake","de":"Guaven-Cupcake","en":"Guava Cupcake","b":"cupcake_maker","l":109,"t":70,"t3":59,"r":[["plain_cupcake",1],["guava",2],["cream",1]],"o":1},{"id":"hummus_wrap","de":"Hummuswrap","en":"Hummus Wrap","b":"sandwich_bar","l":109,"t":30,"t3":25,"r":[["bread",2],["lettuce",1],["hummus",1]],"o":1,"e":"🌯"},{"id":"tropical_yogurt","de":"Tropischer Joghurt","en":"Tropical Yogurt","b":"yogurt_maker","l":109,"t":60,"t3":51,"r":[["plain_yogurt",1],["raspberry",4],["passion_fruit",1],["mango",2]],"o":1},{"id":"fresh_diffuser","de":"Frischeduft","en":"Fresh Diffuser","b":"perfumerie","l":110,"t":20,"t3":17,"r":[["ginger_essential_oil",1],["mint_essential_oil",1]],"o":1},{"id":"rice_ball","de":"Reisbällchen","en":"Rice Ball","b":"sushi_bar","l":110,"t":45,"t3":38,"r":[["rice",20],["sesame",1],["plum",1]],"o":1,"e":"🍙"},{"id":"peanut_fudge","de":"Erdnusskaramelle","en":"Peanut Fudge","b":"fudge_shop","l":111,"t":90,"t3":76,"r":[["butter",2],["cacao",2],["white_sugar",1],["peanuts",2]],"o":1},{"id":"tropical_cupcake","de":"Tropischer Cupcake","en":"Tropical Cupcake","b":"cupcake_maker","l":112,"t":90,"t3":76,"r":[["plain_cupcake",1],["pineapple",3],["coconut",2]],"o":1},{"id":"winter_stew","de":"Wintereintopf","en":"Winter Stew","b":"stew_pot","l":112,"t":140,"t3":119,"r":[["bacon",1],["potato",3],["onion",2],["mushroom",2]],"o":1},{"id":"zesty_perfume","de":"Zitrusparfüm","en":"Zesty Perfume","b":"perfumerie","l":113,"t":15,"t3":12,"r":[["lemon_essential_oil",1],["ginger",3]],"o":1,"e":"🧴"},{"id":"plain_waffle","de":"Einfache Waffeln","en":"Plain Waffle","b":"waffle_maker","l":114,"t":25,"t3":21,"r":[["white_sugar",2],["egg",3],["wheat",5]],"o":1},{"id":"cookie_cupcake","de":"Kekscupcake","en":"Cookie Cupcake","b":"cupcake_maker","l":114,"t":120,"t3":102,"r":[["plain_cupcake",1],["cream",2],["cookie",2],["cacao",1]],"o":1},{"id":"berry_waffle","de":"Waffeln mit Beeren","en":"Berry Waffle","b":"waffle_maker","l":114,"t":35,"t3":29,"r":[["plain_waffle",1],["syrup",1],["raspberry",3],["blackberry",2]],"o":1},{"id":"calming_diffuser","de":"Entspannungsduft","en":"Calming Diffuser","b":"perfumerie","l":116,"t":25,"t3":21,"r":[["chamomile_essential_oil",1],["indigo",3]],"o":1},{"id":"orange_salad","de":"Orangensalat","en":"Orange Salad","b":"salad_bar","l":117,"t":45,"t3":38,"r":[["cheese",1],["lettuce",3],["pomegranate",1],["orange",2]],"o":1},{"id":"chocolate_waffle","de":"Schokoladenwaffeln","en":"Chocolate Waffle","b":"waffle_maker","l":117,"t":40,"t3":34,"r":[["plain_waffle",1],["cacao",2],["strawberry",3],["banana",1]],"o":1},{"id":"blueberry_waffle","de":"Blaubeerwaffeln mit weißer Schokolade","en":"Blueberry Waffle","b":"waffle_maker","l":118,"t":40,"t3":35,"r":[["plain_waffle",1],["milk",1],["cacao",2],["blueberry",3]],"o":1},{"id":"apple_porridge","de":"Apfelhaferbrei","en":"Apple Porridge","b":"porridge_bar","l":119,"t":20,"t3":17,"r":[["apple",1],["apple_jam",2],["oats",4]],"o":1},{"id":"breakfast_bowl","de":"Frühstücksschüssel","en":"Breakfast Bowl","b":"yogurt_maker","l":119,"t":50,"t3":42,"r":[["plain_yogurt",1],["honey",1],["oats",4],["blackberry",2]],"o":1},{"id":"breakfast_waffle","de":"Frühstückswaffeln","en":"Breakfast Waffle","b":"waffle_maker","l":119,"t":45,"t3":38,"r":[["plain_waffle",1],["bacon",2],["egg",1],["asparagus",2]],"o":1},{"id":"oats","de":"Hafer","en":"Oats","b":"field","l":119,"t":7,"t3":7,"r":[],"o":1,"e":"🌾"},{"id":"pineapple_coconut_bars","de":"Ananas-Kokosnuss-Riegel","en":"Pineapple Coconut Bars","b":"bakery","l":120,"t":40,"t3":34,"r":[["pineapple",2],["white_sugar",2],["oats",3],["coconut",1]],"o":1},{"id":"sweet_porridge","de":"Süßer Haferbrei","en":"Sweet Porridge","b":"porridge_bar","l":120,"t":45,"t3":38,"r":[["peach",1],["honey",2],["oats",3]],"o":1},{"id":"rich_soap","de":"Reichhaltige Seife","en":"Rich Soap","b":"bath_kiosk","l":121,"t":70,"t3":59,"r":[["pomegranate",1],["coconut",1],["oats",2]],"o":1},{"id":"fresh_porridge","de":"Frischer Haferbrei","en":"Fresh Porridge","b":"porridge_bar","l":122,"t":35,"t3":29,"r":[["pomegranate",1],["mint",2],["coconut",2],["oats",3]],"o":1},{"id":"vanilla_milkshake","de":"Vanille-Milchshake","en":"Vanilla Milkshake","b":"milkshake_bar","l":124,"t":45,"t3":38,"r":[["vanilla_ice_cream",1],["cookie",2],["toffee",1],["syrup",1]],"o":1},{"id":"mocha_milkshake","de":"Mokka-Milchshake","en":"Mocha Milkshake","b":"milkshake_bar","l":125,"t":30,"t3":25,"r":[["chocolate_ice_cream",1],["espresso",2]],"o":1},{"id":"fruity_milkshake","de":"Frucht-Milchshake","en":"Fruity Milkshake","b":"milkshake_bar","l":126,"t":35,"t3":29,"r":[["peach_ice_cream",1],["orange",2],["lemon",1]],"o":1}]};
+const B = DATA.b, I = {};
+DATA.i.forEach(it => { I[it.id] = it; });
+const kind = id => B[I[id].b].k;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ---------- recipe graph ---------- */
+const DEPTH = {};
+function depthOf(id) {
+  if (DEPTH[id] != null) return DEPTH[id];
+  let d = 0;
+  for (const [c] of I[id].r) d = Math.max(d, depthOf(c) + 1);
+  return (DEPTH[id] = d);
+}
+DATA.i.forEach(it => depthOf(it.id));
+const TOPO = DATA.i.map(it => it.id).sort((a, b) => DEPTH[b] - DEPTH[a]);
+
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
+const IDX = {};
+DATA.i.forEach(it => {
+  const b = B[it.b];
+  IDX[it.id] = { de: norm(it.de), all: norm([it.de, it.en, it.a, b.de, b.en, b.a].join(' ')) };
+});
+
+/* ---------- state ---------- */
+const KEY = 'hdplan.v1';
+const fresh = () => ({ t: [], s: {}, d: {}, m: false, lvl: 0, tab: 'order' });
+let S = load();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      const s = Object.assign(fresh(), o);
+      s.t = (s.t || []).filter(e => Array.isArray(e) && I[e[0]] && e[1] > 0);
+      return s;
+    }
+  } catch (e) {}
+  return fresh();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const UI = { cat: 'all', q: '', exp: new Set(), open: new Set(), locked: false };
+
+const qtyOf = id => { const e = S.t.find(x => x[0] === id); return e ? e[1] : 0; };
+function setQty(id, q) {
+  q = Math.max(0, Math.min(9999, Math.floor(Number(q)) || 0));
+  const i = S.t.findIndex(x => x[0] === id);
+  if (!q) { if (i >= 0) S.t.splice(i, 1); }
+  else if (i >= 0) S.t[i][1] = q;
+  else S.t.push([id, q]);
+  save();
+}
+function setStock(id, n) {
+  n = Math.max(0, Math.min(99999, Math.floor(Number(n)) || 0));
+  if (n) S.s[id] = n; else delete S.s[id];
+  save();
+}
+const unlocked = it => !S.lvl || it.l <= S.lvl;
+
+/* ---------- calculation ---------- */
+// Walks the recipe tree from the ordered products down to crops.
+// useDone: ticked items count as fully available, so their ingredients are no longer needed.
+function compute(useDone) {
+  const need = {}, res = {};
+  for (const [id, q] of S.t) need[id] = (need[id] || 0) + q;
+  for (const id of TOPO) {
+    const n = need[id];
+    if (!n) continue;
+    const it = I[id];
+    const stock = Math.min(S.s[id] || 0, n);
+    const have = useDone && S.d[id] ? n : stock;
+    const short = Math.max(0, n - have);
+    let batches = 0;
+    if (it.r.length && short > 0) {
+      batches = Math.ceil(short / (it.o || 1));
+      for (const [c, q] of it.r) need[c] = (need[c] || 0) + batches * q;
+    }
+    res[id] = { need: n, stock, short, batches };
+  }
+  return res;
+}
+const tm = it => { const k = B[it.b].k; return S.m && (k === 'prod' || k === 'feed') ? it.t3 : it.t; };
+function fmt(min) {
+  if (!min) return '';
+  if (min < 1) return Math.round(min * 60) + ' Sek';
+  if (min < 60) return Math.round(min) + ' Min';
+  const h = Math.floor(min / 60), m = Math.round(min - h * 60);
+  return m ? h + ' Std ' + m + ' Min' : h + ' Std';
+}
+function status(id, A, P) {
+  if (S.d[id]) return 'done';
+  return P[id] && P[id].short > 0 ? 'open' : 'ok';
+}
+
+function planInfo() {
+  const A = compute(false), P = compute(true);
+  const ids = Object.keys(A);
+  let open = 0;
+  ids.forEach(id => { if (status(id, A, P) === 'open') open++; });
+  return { A, P, ids, open, total: ids.length };
+}
+
+/* ---------- rendering: order ---------- */
+const QUICK = ['bread', 'corn_bread', 'cookie', 'popcorn', 'pancake', 'bacon_and_eggs', 'cream', 'butter', 'cheese', 'brown_sugar', 'white_sugar', 'carrot_pie', 'pumpkin_pie', 'sweater', 'buttered_popcorn', 'hamburger'];
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+function emo(it) { return it.e || B[it.b].e; }
+function bsub(it) { return esc(B[it.b].de) + ' · Lvl ' + it.l; }
+
+function renderOrder() {
+  const el = $('#view-order');
+  let h = '';
+  if (!S.t.length) {
+    const quick = QUICK.filter(id => I[id] && unlocked(I[id])).slice(0, 10);
+    h += '<div class="card hero"><div class="big">🧺</div><h2>Was brauchst du?</h2>' +
+      '<p>Füge die Produkte aus deinem Auftrag hinzu. Du bekommst einen Plan, was du anbauen, füttern und herstellen musst, zum Abhaken.</p>' +
+      '<button class="btn primary" data-act="open-picker">＋ Produkt hinzufügen</button>';
+    if (quick.length) {
+      h += '<div class="qpick"><h3>Schnell hinzufügen</h3><div class="qwrap">' +
+        quick.map(id => '<button class="qchip" data-act="quick" data-id="' + id + '"><span>' + emo(I[id]) + '</span>' + esc(I[id].de) + '</button>').join('') +
+        '</div></div>';
+    }
+    if (isIOS && !standalone) {
+      h += '<div class="hint">📲 <b>Als App nutzen:</b> In Safari unten auf Teilen tippen, dann „Zum Home-Bildschirm“.</div>';
+    }
+    h += '</div>';
+  } else {
+    const pieces = S.t.reduce((a, e) => a + e[1], 0);
+    h += '<div class="sect"><h2>Deine Bestellung</h2><span class="muted">' + S.t.length + (S.t.length === 1 ? ' Produkt' : ' Produkte') + ' · ' + pieces + ' Stück</span></div>';
+    h += '<div class="card"><ul class="list">' + S.t.map(([id, q]) => {
+      const it = I[id];
+      return '<li class="item"><span class="em">' + emo(it) + '</span><div class="imain"><div class="nm">' + esc(it.de) + '</div><div class="sub">' + bsub(it) + '</div></div>' +
+        '<div class="stepper"><button data-act="dec" data-id="' + id + '" aria-label="weniger">−</button>' +
+        '<input type="number" inputmode="numeric" min="0" value="' + q + '" data-qty="' + id + '" aria-label="Menge">' +
+        '<button data-act="inc" data-id="' + id + '" aria-label="mehr">+</button></div></li>';
+    }).join('') + '</ul></div>';
+    const info = planInfo();
+    h += '<button class="btn primary" data-act="goto-plan">📋 Zum Plan · ' + (info.open ? info.open + ' offen' : 'alles erledigt') + '</button>';
+    h += '<button class="btn ghost" data-act="open-picker">＋ Weiteres Produkt</button>';
+    h += '<button class="btn text" data-act="clear-order">Bestellung leeren</button>';
+  }
+  el.innerHTML = h;
+}
+
+/* ---------- rendering: plan ---------- */
+function rowText(id, st, a, p) {
+  const it = I[id], b = B[it.b], k = b.k, t = tm(it);
+  const n = st === 'open' ? p : a;
+  let sub = '', ing = '';
+  if (st === 'done') sub = 'erledigt';
+  else if (st === 'ok') sub = a.short === 0 ? 'liegt schon im Lager' : 'nicht mehr nötig';
+  else {
+    const parts = [];
+    if (b.k === 'raw') {
+      if (it.b === 'field') parts.push(n.short + (n.short === 1 ? ' Feld' : ' Felder') + ' pflanzen', fmt(t));
+      else if (it.b === 'tree' || it.b === 'bush') parts.push('ernten', t ? 'alle ' + fmt(t) : '');
+      else if (it.b === 'mine') parts.push('in der Mine abbauen');
+      else if (it.b === 'fishing') parts.push('am See angeln');
+      else if (it.b === 'beehive') parts.push('vom Bienenstock sammeln');
+      else parts.push(b.de, fmt(t));
+    } else if (k === 'animal') parts.push(n.batches + '× füttern', 'je ' + fmt(t));
+    else if (k === 'feed') parts.push(n.batches + '× mischen' + (it.o > 1 ? ' (= ' + n.batches * it.o + ')' : ''), 'je ' + fmt(t));
+    else {
+      parts.push(n.batches + '× herstellen', 'je ' + fmt(t));
+      if (n.batches > 1) parts.push('zus. ' + fmt(t * n.batches));
+    }
+    if (n.stock) parts.push(n.stock + ' im Lager');
+    sub = parts.filter(Boolean).join(' · ');
+    if (it.r.length && n.batches) ing = 'braucht ' + it.r.map(([c, q]) => (q * n.batches) + ' ' + esc(I[c].de)).join(' · ');
+  }
+  return { sub, ing };
+}
+
+function rowHTML(id, A, P, first) {
+  const it = I[id], st = status(id, A, P), a = A[id], p = P[id] || { need: 0, stock: 0, short: 0, batches: 0 };
+  const big = st === 'open' ? p.short : a.need;
+  const { sub, ing } = rowText(id, st, a, p);
+  const isTarget = qtyOf(id) > 0;
+  let h = '<div class="row ' + st + (first ? ' first' : '') + '">' +
+    '<button class="chk" data-act="toggle" data-id="' + id + '" aria-label="' + esc(it.de) + ' abhaken">' + CHECK + '</button>' +
+    '<div class="rhit" role="button" tabindex="0" data-act="expand" data-id="' + id + '"><div class="rmain"><div class="rtop"><span class="em">' + emo(it) + '</span><span class="nm">' + esc(it.de) + '</span>' +
+    (isTarget ? '<span class="tagT">Auftrag</span>' : '') + '</div><div class="rsub">' + sub + '</div>' + (ing ? '<div class="ring">' + ing + '</div>' : '') +
+    '</div><div class="rq">' + big + '<small>×</small></div></div>';
+  if (UI.exp.has(id)) {
+    const stock = S.s[id] || 0;
+    const cur = st === 'open' ? p : a;
+    let info = 'Insgesamt gebraucht: ' + cur.need + (cur.stock ? ', davon ' + cur.stock + ' im Lager' : '') + '.';
+    if (it.r.length) info += ' Rezept: ' + it.r.map(([c, q]) => q + ' ' + esc(I[c].de)).join(' + ') + ' → ' + (it.o || 1) + ' ' + esc(it.de) + '.';
+    if (it.b === 'field') info += ' Pro Feld: 1 säen, 2 ernten, also +1.';
+    if (it.b === 'tree' || it.b === 'bush') info += ' Ein Baum/Strauch bringt 2, 3, 4 und nach dem Wiederbeleben noch 4 Stück.';
+    h += '<div class="rexp"><div class="xrow"><b>Schon im Lager</b><div class="stepper">' +
+      '<button data-act="sdec" data-id="' + id + '" aria-label="weniger">−</button>' +
+      '<input type="number" inputmode="numeric" min="0" value="' + stock + '" data-stock="' + id + '" aria-label="Im Lager">' +
+      '<button data-act="sinc" data-id="' + id + '" aria-label="mehr">+</button></div></div><div class="xinfo">' + info + '</div></div>';
+  }
+  return h + '</div>';
+}
+
+function stepTitle(d, ids) {
+  if (d === 0) return 'Anbauen & Sammeln';
+  const kinds = new Set(ids.map(kind));
+  const has = k => kinds.has(k);
+  if (!has('prod')) {
+    if (has('feed') && has('animal')) return 'Futter & Tiere';
+    return has('feed') ? 'Futter mischen' : 'Tiere füttern';
+  }
+  return has('animal') ? 'Füttern & Herstellen' : 'Herstellen';
+}
+
+function renderPlan() {
+  const el = $('#view-plan');
+  if (!S.t.length) {
+    el.innerHTML = '<div class="card hero"><div class="big">📋</div><h2>Noch kein Plan</h2><p>Füge zuerst Produkte zu deiner Bestellung hinzu.</p><button class="btn primary" data-act="open-picker">＋ Produkt hinzufügen</button></div>';
+    return;
+  }
+  const { A, P, ids, open, total } = planInfo();
+  const steps = new Map();
+  ids.forEach(id => { const d = DEPTH[id]; if (!steps.has(d)) steps.set(d, []); steps.get(d).push(id); });
+  const depths = [...steps.keys()].sort((x, y) => x - y);
+
+  // summary facts (only what is still open)
+  let fields = 0, batches = 0; const blds = new Set(); let longest = 0;
+  const btime = {};
+  ids.forEach(id => {
+    if (status(id, A, P) !== 'open') return;
+    const it = I[id], k = B[it.b].k, p = P[id];
+    if (it.b === 'field') fields += p.short;
+    if (k === 'prod' || k === 'feed') { batches += p.batches; blds.add(it.b); btime[it.b] = (btime[it.b] || 0) + p.batches * tm(it); }
+    if (k === 'raw' && it.b === 'field') longest = Math.max(longest, tm(it));
+  });
+  const busiest = Object.entries(btime).sort((x, y) => y[1] - x[1])[0];
+  const doneN = total - open;
+  let h = '<div class="card sum">';
+  if (!open) {
+    h += '<div class="alldone"><div class="big">🎉</div><div class="sumtop" style="justify-content:center"><span class="big">Alles erledigt!</span></div><p class="muted" style="margin:4px 0 0">Jetzt kannst du den Auftrag ausliefern.</p></div>' +
+      '<div class="bar"><i style="width:100%"></i></div><button class="btn ghost" data-act="clear-order">Neue Bestellung</button>';
+  } else {
+    h += '<div class="sumtop"><span class="big">' + doneN + ' von ' + total + ' erledigt</span>' + (doneN ? '<button class="linkbtn" data-act="reset-checks">Zurücksetzen</button>' : '') + '</div>' +
+      '<div class="bar"><i style="width:' + Math.round(doneN / total * 100) + '%"></i></div><div class="facts">';
+    if (fields) h += '<span class="fact">🌱 ' + fields + ' Felder</span>';
+    if (batches) h += '<span class="fact">🏭 ' + batches + '× herstellen</span>';
+    if (blds.size) h += '<span class="fact">🏠 ' + blds.size + (blds.size === 1 ? ' Gebäude' : ' Gebäude') + '</span>';
+    if (busiest && busiest[1] >= 30) h += '<span class="fact">⏱️ ' + esc(B[busiest[0]].de) + ' ' + fmt(busiest[1]) + '</span>';
+    h += '</div>';
+  }
+  h += '</div>';
+  if (open && doneN === 0) h += '<p class="tip">Tipp: Tippe auf eine Zeile, um einzutragen, wie viel schon in Scheune oder Silo liegt. Abhaken heißt „ist da“. Was danach nicht mehr gebraucht wird, hakt sich selbst ab.</p>';
+
+  depths.forEach((d, n) => {
+    const list = steps.get(d);
+    const openHere = list.filter(id => status(id, A, P) === 'open').length;
+    const complete = openHere === 0;
+    const groups = new Map();
+    list.forEach(id => { const b = I[id].b; if (!groups.has(b)) groups.set(b, []); groups.get(b).push(id); });
+    const gkeys = [...groups.keys()].sort((x, y) => B[x].o - B[y].o);
+    const subt = gkeys.map(b => B[b].de);
+    const showRows = !complete || UI.open.has(d);
+    h += '<section class="step' + (complete ? ' complete' : '') + '"><div class="shead" role="button" tabindex="0" data-act="step" data-step="' + d + '">' +
+      '<span class="snum">' + (complete ? '✓' : n + 1) + '</span><div style="min-width:0"><h3>' + stepTitle(d, list) + '</h3><p>' +
+      esc(subt.slice(0, 4).join(' · ') + (subt.length > 4 ? ' +' + (subt.length - 4) : '')) + '</p></div>' +
+      '<span class="scount">' + (list.length - openHere) + '/' + list.length + '</span></div>';
+    if (!showRows) {
+      h += '<div class="card collapsed" data-act="step" data-step="' + d + '">✓ Erledigt. Antippen zum Anzeigen</div>';
+    } else {
+      gkeys.forEach(b => {
+        const g = groups.get(b).sort((x, y) => {
+          const sx = status(x, A, P) === 'open' ? 0 : 1, sy = status(y, A, P) === 'open' ? 0 : 1;
+          return sx - sy || tm(I[y]) - tm(I[x]) || I[x].de.localeCompare(I[y].de, 'de');
+        });
+        const bd = B[b];
+        let meta = '';
+        const gopen = g.filter(id => status(id, A, P) === 'open');
+        if (b === 'field') { const f = gopen.reduce((s, id) => s + P[id].short, 0); if (f) meta = f + ' Felder'; }
+        else if (bd.k === 'prod' || bd.k === 'feed') { const tt = gopen.reduce((s, id) => s + P[id].batches * tm(I[id]), 0); if (tt) meta = '≈ ' + fmt(tt) + ' gesamt'; }
+        h += '<div class="card group"><div class="ghead"><span class="gem">' + bd.e + '</span><span>' + esc(bd.de) + '</span><span class="gm">' + meta + '</span></div>';
+        g.forEach((id, i) => { h += rowHTML(id, A, P, i === 0); });
+        h += '</div>';
+      });
+    }
+    h += '</section>';
+  });
+  el.innerHTML = h;
+}
+
+/* ---------- rendering: picker ---------- */
+function cats() {
+  const list = [['all', 'Alle'], ['raw', '🌱 Rohstoffe'], ['animal', '🐔 Tiere'], ['feed', B.feed_mill.e + ' Futtermühle']];
+  Object.keys(B).filter(b => B[b].k === 'prod').sort((x, y) => B[x].o - B[y].o).forEach(b => {
+    if (S.lvl && !DATA.i.some(it => it.b === b && unlocked(it))) return;
+    list.push([b, B[b].e + ' ' + B[b].de]);
+  });
+  return list;
+}
+function renderChips() {
+  $('#chips').innerHTML = cats().map(([c, label]) => '<button class="chip' + (UI.cat === c ? ' on' : '') + '" data-act="chip" data-cat="' + c + '">' + esc(label) + '</button>').join('');
+}
+function pickRowHTML(it) {
+  const q = qtyOf(it.id);
+  const locked = !unlocked(it);
+  return '<div class="pitem' + (q ? ' has' : '') + '" data-act="pick" data-id="' + it.id + '" id="pi-' + it.id + '" role="button">' +
+    '<span class="em">' + emo(it) + '</span><div class="imain"><div class="nm">' + esc(it.de) + (locked ? '<span class="lock">ab Lvl ' + it.l + '</span>' : '') + '</div><div class="sub">' + bsub(it) + '</div></div>' +
+    (q ? '<div class="stepper"><button data-act="pdec" data-id="' + it.id + '" aria-label="weniger">−</button><input type="number" inputmode="numeric" min="0" value="' + q + '" data-qty="' + it.id + '" aria-label="Menge"><button data-act="pinc" data-id="' + it.id + '" aria-label="mehr">+</button></div>'
+       : '<span class="addbtn" aria-hidden="true">+</span>') + '</div>';
+}
+function matches(it) {
+  const k = B[it.b].k;
+  if (UI.cat === 'all') return true;
+  if (UI.cat === 'raw') return k === 'raw';
+  if (UI.cat === 'animal') return k === 'animal';
+  if (UI.cat === 'feed') return k === 'feed';
+  return it.b === UI.cat;
+}
+function renderList() {
+  const q = norm(UI.q.trim());
+  let items = DATA.i.filter(it => (q ? true : matches(it)));
+  let hidden = 0;
+  if (S.lvl && !UI.locked) { const before = items.length; items = items.filter(unlocked); hidden = before - items.length; }
+  if (q) {
+    const words = q.split(/\s+/);
+    items = items.map(it => {
+      const x = IDX[it.id];
+      if (!words.every(w => x.all.includes(w))) return null;
+      const score = x.de.startsWith(q) ? 0 : x.de.split(/[\s-]+/).some(w => w.startsWith(words[0])) ? 1 : x.de.includes(q) ? 2 : 3;
+      return [score, it];
+    }).filter(Boolean).sort((a, b) => a[0] - b[0] || a[1].l - b[1].l).map(x => x[1]);
+  } else {
+    items.sort((a, b) => B[a.b].o - B[b.b].o || a.l - b.l || a.de.localeCompare(b.de, 'de'));
+  }
+  let h = '';
+  if (!items.length) h = '<div class="empty">Nichts gefunden' + (q ? ' für „' + esc(UI.q.trim()) + '“' : '') + '.</div>';
+  else h = '<div class="pcount">' + items.length + (items.length === 1 ? ' Eintrag' : ' Einträge') + '</div><div class="card">' + items.map(pickRowHTML).join('') + '</div>';
+  if (hidden) h += '<button class="more" data-act="show-locked">' + hidden + ' Produkte über Level ' + S.lvl + ' ausgeblendet · anzeigen</button>';
+  $('#plist').innerHTML = h;
+}
+function refreshPickRow(id) {
+  const old = document.getElementById('pi-' + id);
+  if (old) { old.outerHTML = pickRowHTML(I[id]); const n = document.getElementById('pi-' + id); if (n) { const s = n.querySelector('.stepper'); if (s) { s.classList.add('pop'); } } }
+  renderBadges();
+}
+
+/* ---------- shell ---------- */
+function renderBadges() {
+  $('#b-order').textContent = S.t.length || '';
+  const info = S.t.length ? planInfo() : null;
+  $('#b-plan').textContent = info && info.open ? info.open : '';
+  const sub = $('#subtitle');
+  if (S.tab === 'plan') sub.textContent = info ? (info.open ? 'Noch ' + info.open + ' von ' + info.total + ' Schritten offen' : 'Alles erledigt 🎉') : 'Schritt für Schritt';
+  else sub.textContent = S.t.length ? S.t.length + (S.t.length === 1 ? ' Produkt' : ' Produkte') + ' in der Bestellung' : 'Was brauchst du?';
+}
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === S.tab));
+  $('#view-order').hidden = S.tab !== 'order';
+  $('#view-plan').hidden = S.tab !== 'plan';
+  if (S.tab === 'order') renderOrder(); else renderPlan();
+  renderBadges();
+}
+function setTab(t) { S.tab = t; save(); render(); window.scrollTo(0, 0); }
+function openSheet(id) {
+  const el = $('#' + id);
+  el.hidden = false;
+  document.body.classList.add('lock');
+  if (id === 'picker') { renderChips(); renderList(); $('#pbody').scrollTop = 0; }
+  if (id === 'settings') { $('#in-lvl').value = S.lvl || ''; $('#in-m').checked = !!S.m; }
+}
+function closeSheet(id) {
+  $('#' + id).hidden = true;
+  if ($('#picker').hidden && $('#settings').hidden) document.body.classList.remove('lock');
+  render();
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (e.target.closest('input')) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  switch (act) {
+    case 'tab': setTab(el.dataset.tab); break;
+    case 'goto-plan': setTab('plan'); break;
+    case 'open-picker': openSheet('picker'); break;
+    case 'close-picker': closeSheet('picker'); break;
+    case 'open-settings': openSheet('settings'); break;
+    case 'close-settings': closeSheet('settings'); break;
+    case 'quick': setQty(id, qtyOf(id) + 1); render(); break;
+    case 'inc': setQty(id, qtyOf(id) + 1); render(); break;
+    case 'dec': setQty(id, qtyOf(id) - 1); render(); break;
+    case 'pick': case 'pinc': setQty(id, qtyOf(id) + 1); refreshPickRow(id); break;
+    case 'pdec': setQty(id, qtyOf(id) - 1); refreshPickRow(id); break;
+    case 'chip': UI.cat = el.dataset.cat; UI.q = ''; $('#q').value = ''; $('.clr').hidden = true; renderChips(); renderList(); $('#pbody').scrollTop = 0; break;
+    case 'clear-q': UI.q = ''; $('#q').value = ''; el.hidden = true; renderList(); break;
+    case 'show-locked': UI.locked = true; renderList(); break;
+    case 'toggle': if (S.d[id]) delete S.d[id]; else S.d[id] = 1; save(); renderPlan(); renderBadges(); break;
+    case 'expand': if (UI.exp.has(id)) UI.exp.delete(id); else UI.exp.add(id); renderPlan(); break;
+    case 'sinc': setStock(id, (S.s[id] || 0) + 1); renderPlan(); renderBadges(); break;
+    case 'sdec': setStock(id, (S.s[id] || 0) - 1); renderPlan(); renderBadges(); break;
+    case 'step': { const d = Number(el.dataset.step); if (UI.open.has(d)) UI.open.delete(d); else UI.open.add(d); renderPlan(); break; }
+    case 'clear-order':
+      if (confirm('Bestellung leeren? Häkchen und Lager-Angaben werden auch gelöscht.')) { S.t = []; S.s = {}; S.d = {}; UI.exp.clear(); UI.open.clear(); save(); S.tab = 'order'; render(); }
+      break;
+    case 'reset-checks':
+      if (confirm('Alle Häkchen und Lager-Angaben zurücksetzen?')) { S.s = {}; S.d = {}; UI.open.clear(); save(); render(); }
+      break;
+    case 'clear-all':
+      if (confirm('Wirklich alles löschen (Bestellung, Häkchen, Einstellungen)?')) { S = fresh(); UI.exp.clear(); UI.open.clear(); save(); closeSheet('settings'); }
+      break;
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.qty) { setQty(t.dataset.qty, t.value); if (!$('#picker').hidden) refreshPickRow(t.dataset.qty); else render(); }
+  else if (t.dataset.stock) { setStock(t.dataset.stock, t.value); renderPlan(); renderBadges(); }
+  else if (t.id === 'in-lvl') { S.lvl = Math.max(0, Math.min(250, parseInt(t.value, 10) || 0)); UI.locked = false; save(); }
+  else if (t.id === 'in-m') { S.m = t.checked; save(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('input[type=number]')) e.target.blur();
+});
+document.addEventListener('focusin', e => { if (e.target.matches('input[type=number]')) setTimeout(() => { try { e.target.select(); } catch (err) {} }, 0); });
+
+const q = $('#q');
+q.addEventListener('input', () => { UI.q = q.value; $('.clr').hidden = !q.value; renderList(); $('#pbody').scrollTop = 0; });
+
+render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+})();
+</script>
+</body>
+</html>
