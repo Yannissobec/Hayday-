@@ -1,5 +1,5 @@
 // Offline-Cache: holt immer zuerst die neueste Version aus dem Netz, sonst die gespeicherte.
-const CACHE = 'hdplan-2026-12-05-1';
+const CACHE = 'hdplan-2026-12-05-2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}));

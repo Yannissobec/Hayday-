@@ -1,6 +1,6 @@
 # Hay-Day-Rechner
 
-Eine kleine Web-App fürs iPhone: Du wählst aus, welche Hay-Day-Produkte du brauchst (z. B. für einen Lieferwagen- oder Schiffsauftrag), und bekommst einen Schritt-für-Schritt-Plan zum Abhaken:
+Eine kleine Web-App fürs iPhone: Auf einer Farm tippst du die Maschinen an (Backofen, Molkerei, Grill …) und wählst aus, welche Produkte du brauchst, z. B. für einen Lieferwagen- oder Schiffsauftrag. Dann bekommst du einen Schritt-für-Schritt-Plan zum Abhaken:
 
 1. **Anbauen & Sammeln**: Felder, Bäume, Mine usw.
 2. **Futter mischen und Tiere füttern**
@@ -17,4 +17,4 @@ Was schon in Scheune oder Silo liegt, kannst du pro Zeile eintragen oder abhaken
 
 410 Waren aus 64 Gebäuden (Stand Dezember 2026). Quellen: Hay Day Wiki (deutsch und englisch) und eine Community-Rezeptliste. Inoffizielles Fan-Projekt, nicht von Supercell.
 
-Die Rezepte stehen gebündelt in `index.html` (Konstante `DATA`).
+Alle Icons und Gebäude sind selbst gezeichnet (SVG, keine Grafiken aus dem Spiel). Die Rezepte stehen gebündelt in `index.html` (Konstante `DATA`).
